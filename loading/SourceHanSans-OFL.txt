@@ -1,0 +1,6 @@
+shs-title.woff2、shs-body.woff2：Source Han Sans TC（思源黑體）Bold、Medium，只留載入頁用到的字。
+
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+授權全文：https://openfontlicense.org/open-font-license-official-text/
+來源：https://github.com/adobe-fonts/source-han-sans

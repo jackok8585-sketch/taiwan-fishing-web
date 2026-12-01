@@ -5,47 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>釣魚人生</title>
 <meta name="description" content="在八斗子開船、拋竿、搏魚的 3D 釣魚遊戲。瀏覽器直接玩，手機電腦都可以。">
-<meta name="theme-color" content="#0e2747">
+<meta name="theme-color" content="#42341a">
 <!-- 加入主畫面後全螢幕（iPhone、Android） -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="釣魚人生">
-<link rel="manifest" href="manifest.webmanifest?v=4">
+<link rel="manifest" href="manifest.webmanifest?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
-<link rel="preload" as="image" href="loading/friends-px.png?v=2">
+<link rel="preload" as="image" href="loading/friends-toy.webp?v=1">
+<link rel="preload" as="font" type="font/woff2" href="loading/shs-title.woff2" crossorigin>
 <style>
-  /* 合照、字標、進度分開：背景依橫直式切換，載入回呼沿用原版。 */
-  :root { --bg:#0e2747; --fg:#fff; --bar:#52d5ff; color-scheme:dark; }
+  /* 2026-12-01 讀取頁改成玩具風（使用者指定，跟遊戲裡的新介面同一套）：深棕底、思源黑體、細金線、平塗的讀取條、五隻高清角色站成一排。
+     舊的像素版圖和字型（wordmark-px.png、friends-px.png、Cubic_11.woff2）留在 loading/ 沒有刪 */
+  :root { --bg:#42341a; --fg:#faf5e6; --dim:#e2d2ae; --gold:#c8aa62; color-scheme:dark; }
+  @font-face { font-family:"SHS Title"; src:url("loading/shs-title.woff2") format("woff2"); font-weight:700; font-display:swap; }
+  @font-face { font-family:"SHS Body"; src:url("loading/shs-body.woff2") format("woff2"); font-weight:500; font-display:swap; }
   html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--fg);
-    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    font-family:"SHS Body","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
     overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   #stage { position:fixed; inset:0; height:100dvh; }
   #unity-canvas { display:block; width:100%; height:100%; background:var(--bg); outline:none; touch-action:none; }
-  /* 2026-11-27 讀取頁改成簡約版（使用者選定 B 暖白）：米白底、字標在中間、五隻像素角色站成一排、細的讀取條。舊的滿版合照留在 loading/ 沒有刪 */
-  #overlay { position:absolute; inset:0; display:grid; place-items:center; overflow:hidden; text-align:center; pointer-events:none; background:#f4e8cf; }
+  #overlay { position:absolute; inset:0; display:grid; place-items:center; overflow:hidden; text-align:center; pointer-events:none; background:var(--bg); }
   #overlay[hidden], #error[hidden], #a2hs[hidden] { display:none; }
-  @font-face { font-family:"Cubic 11"; src:url("loading/Cubic_11.woff2") format("woff2"); font-display:swap; }
-  .loading-scene { display:flex; flex-direction:column; align-items:center; width:min(86vw,460px); gap:clamp(18px,5dvh,46px);
-    font-family:"Cubic 11","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; }
-  .loading-title { width:min(100%,400px); margin:0; line-height:0; }
-  .wordmark { display:block; width:100%; height:auto; image-rendering:pixelated; }
-  .friends { width:100%; margin:0; padding-bottom:0; border-bottom:3px solid #1a1c2c; line-height:0; }
-  .friends img { display:block; width:92%; height:auto; margin:0 auto; image-rendering:pixelated; }
+  .loading-scene { display:flex; flex-direction:column; align-items:center; width:min(86vw,460px); gap:clamp(16px,4.5dvh,40px); }
+  .loading-title { margin:0; font-family:"SHS Title","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; font-weight:700;
+    font-size:clamp(44px,13vw,84px); line-height:1.1; letter-spacing:.06em; text-indent:.06em; color:var(--fg); }
+  .friends { width:100%; margin:0; padding-bottom:0; border-bottom:1.5px solid var(--gold); line-height:0; }
+  .friends img { display:block; width:94%; height:auto; margin:0 auto; }
   .loading-ui { display:flex; flex-direction:column; align-items:center; gap:10px; width:100%; }
   #trackwrap { position:relative; width:min(68%,300px); }
-  #pct { position:absolute; left:calc(100% + 12px); top:50%; transform:translateY(-50%); color:#566c86; font-size:14px; white-space:nowrap; }
-  #track { box-sizing:border-box; width:100%; height:18px; padding:3px; background:#e3d3b0; border:3px solid #1a1c2c; overflow:hidden; }
-  #fill { width:0%; height:100%; background:repeating-linear-gradient(90deg,#ef7d57 0 11px,transparent 11px 14px); transition:width .2s; }
+  #pct { position:absolute; left:calc(100% + 12px); top:50%; transform:translateY(-50%); color:var(--dim); font-size:14px; white-space:nowrap; }
+  #track { box-sizing:border-box; width:100%; height:10px; background:rgba(255,255,255,.16); border-radius:5px; overflow:hidden; }
+  #fill { width:0%; height:100%; background:#f3d05c; border-radius:5px; transition:width .2s; }
   p { margin:0; font-size:clamp(12px,3.4vw,16px); line-height:1.5; }
-  #status { color:#566c86; font-weight:400; letter-spacing:.04em; }
-  #error { max-width:100%; padding:6px 10px; background:#1a1c2c; color:#ffd5cb; font-size:13px; overflow-wrap:anywhere; }
-  #a2hs { padding:5px 9px; background:#e3d3b0; color:#333c57; font-size:12px; }
+  #status { color:var(--dim); font-weight:500; letter-spacing:.04em; }
+  #error { max-width:100%; padding:6px 10px; background:#2a2010; color:#ffb4a4; font-size:13px; border-radius:6px; overflow-wrap:anywhere; }
+  #a2hs { padding:5px 10px; background:#7c6a44; color:var(--fg); font-size:12px; border-radius:6px; }
   @media (orientation:landscape) and (max-height:480px) {
-    .loading-scene { gap:12px; width:min(60vw,400px); }
-    .loading-title { width:min(100%,260px); }
-    .friends img { width:70%; }
+    .loading-scene { gap:10px; width:min(60vw,400px); }
+    .loading-title { font-size:clamp(34px,13dvh,52px); }
+    .friends img { width:66%; }
     #a2hs { font-size:10px; padding:3px 6px; }
   }
   @media (prefers-reduced-motion:reduce) { #fill { transition:none; } }
@@ -56,8 +57,8 @@
   <canvas id="unity-canvas" tabindex="-1"></canvas>
   <div id="overlay">
     <div class="loading-scene">
-      <h1 class="loading-title"><img class="wordmark" src="loading/wordmark-px.png" alt="釣魚人生" width="1296" height="432"></h1>
-      <p class="friends" aria-hidden="true"><img src="loading/friends-px.png?v=2" alt="" width="972" height="232" fetchpriority="high"></p>
+      <h1 class="loading-title">釣魚人生</h1>
+      <p class="friends" aria-hidden="true"><img src="loading/friends-toy.webp?v=1" alt="" width="1132" height="300" fetchpriority="high"></p>
       <div class="loading-ui">
         <div id="trackwrap"><div id="track"><div id="fill"></div></div><span id="pct" aria-hidden="true"></span></div>
         <p id="status" role="status">載入中，遊戲即將開始</p>
