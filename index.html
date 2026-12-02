@@ -11,70 +11,85 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="釣魚人生">
-<link rel="manifest" href="manifest.webmanifest?v=5">
+<link rel="manifest" href="manifest.webmanifest?v=6">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
-<link rel="preload" as="image" href="loading/friends-ten.webp?v=1">
-<link rel="preload" as="font" type="font/woff2" href="loading/shs-title.woff2" crossorigin>
+<link rel="preload" as="image" href="loading/harbour.webp?v=1">
+<link rel="preload" as="image" href="loading/title.webp?v=1">
 <style>
-  /* 2026-12-01 讀取頁改成玩具風（使用者指定，跟遊戲裡的新介面同一套）：深棕底、思源黑體、細金線、平塗的讀取條、五隻高清角色站成一排。
-     舊的像素版圖和字型（wordmark-px.png、friends-px.png、Cubic_11.woff2）留在 loading/ 沒有刪 */
-  :root { --bg:#42341a; --fg:#faf5e6; --dim:#e2d2ae; --gold:#c8aa62; color-scheme:dark; }
-  @font-face { font-family:"SHS Title"; src:url("loading/shs-title.woff2") format("woff2"); font-weight:700; font-display:swap; }
+  /* 2026-12-02 讀取頁照 83 號定案圖（使用者指定，跟登入頁同一套）：玩具港口背景、棕色外框的標題圖、兩條細金線中間的讀取條、
+     十隻角色在棧橋上像跑馬燈一樣跑過去。整個遊戲只做橫式：手機拿直的時候蓋上「請把手機轉橫」。
+     舊的圖和字型（friends-*.webp、wordmark-*.png、Cubic_11.woff2、shs-title.woff2）留在 loading/ 沒有刪 */
+  :root { --bg:#42341a; --fg:#fff8e2; --dim:#e2d2ae; --gold:#c4a45c; --ink:#4a341a; color-scheme:dark;
+    --bh:max(100dvh, 52.15vw);                 /* 背景圖顯示出來的高度（圖貼齊下緣、鋪滿畫面） */
+    --rh:calc(var(--bh) * .33); --rw:calc(var(--rh) * 160 / 208); }
   @font-face { font-family:"SHS Body"; src:url("loading/shs-body.woff2") format("woff2"); font-weight:500; font-display:swap; }
   html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--fg);
     font-family:"SHS Body","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
     overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   #stage { position:fixed; inset:0; height:100dvh; }
   #unity-canvas { display:block; width:100%; height:100%; background:var(--bg); outline:none; touch-action:none; }
-  #overlay { position:absolute; inset:0; display:grid; place-items:center; overflow:hidden; text-align:center; pointer-events:none; background:var(--bg); }
+  #overlay { position:absolute; inset:0; overflow:hidden; text-align:center; pointer-events:none;
+    background:#9fdcf5 url("loading/harbour.webp?v=1") center bottom / cover no-repeat; }
   #overlay[hidden], #error[hidden], #a2hs[hidden] { display:none; }
-  .loading-scene { display:flex; flex-direction:column; align-items:center; width:min(86vw,460px); gap:clamp(16px,4.5dvh,40px); }
-  .loading-title { margin:0; font-family:"SHS Title","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; font-weight:700;
-    font-size:clamp(44px,13vw,84px); line-height:1.1; letter-spacing:.06em; text-indent:.06em; color:var(--fg); }
-  .friends { width:100%; margin:0; padding-bottom:0; border-bottom:1.5px solid var(--gold); line-height:0; }
-  /* 十隻角色排成一長條，像跑馬燈一樣一直往左走：同一張圖接兩次，走完一張的寬度剛好接回開頭 */
-  .friends { overflow:hidden; width:100vw; flex:none; }
-  .friends .belt { display:flex; width:max-content; animation:belt 36s linear infinite; }
-  .friends img { display:block; flex:none; height:clamp(110px, 30vh, 230px); width:auto; margin:0; }
-  @keyframes belt { from { transform:translateX(0); } to { transform:translateX(-50%); } }
-  @media (prefers-reduced-motion: reduce) { .friends .belt { animation:none; } }
-  .loading-ui { display:flex; flex-direction:column; align-items:center; gap:10px; width:100%; }
-  #trackwrap { position:relative; width:min(68%,300px); }
-  #pct { position:absolute; left:calc(100% + 12px); top:50%; transform:translateY(-50%); color:var(--dim); font-size:14px; white-space:nowrap; }
-  #track { box-sizing:border-box; width:100%; height:10px; background:rgba(255,255,255,.16); border-radius:5px; overflow:hidden; }
-  #fill { width:0%; height:100%; background:#f3d05c; border-radius:5px; transition:width .2s; }
-  p { margin:0; font-size:clamp(12px,3.4vw,16px); line-height:1.5; }
-  #status { color:var(--dim); font-weight:500; letter-spacing:.04em; }
+  .loading-title { position:absolute; top:1.5dvh; left:50%; transform:translateX(-52%); margin:0; line-height:0; }
+  .loading-title img { display:block; height:min(34dvh, 19vw); width:auto; }
+  .loading-ui { position:absolute; top:36dvh; left:50%; transform:translateX(-50%); box-sizing:border-box; width:min(46vw, 460px);
+    display:flex; flex-direction:column; align-items:center; gap:1.2dvh; padding:2dvh 0 1.6dvh;
+    border-top:2px solid var(--gold); border-bottom:2px solid var(--gold); }
+  #trackwrap { width:78%; }
+  #track { box-sizing:border-box; width:100%; height:12px; background:var(--ink); border-radius:6px; overflow:hidden; }
+  #fill { width:0%; height:100%; background:#f3d05c; border-radius:6px; transition:width .2s; }
+  p { margin:0; font-size:clamp(13px,2.1vw,20px); line-height:1.4; }
+  #status { color:var(--fg); font-weight:500; letter-spacing:.04em;
+    text-shadow:-2px 0 var(--ink),2px 0 var(--ink),0 -2px var(--ink),0 2px var(--ink),-1.5px -1.5px var(--ink),1.5px -1.5px var(--ink),-1.5px 1.5px var(--ink),1.5px 1.5px var(--ink); }
   #error { max-width:100%; padding:6px 10px; background:#2a2010; color:#ffb4a4; font-size:13px; border-radius:6px; overflow-wrap:anywhere; }
-  #a2hs { padding:5px 10px; background:#7c6a44; color:var(--fg); font-size:12px; border-radius:6px; }
-  @media (orientation:landscape) and (max-height:480px) {
-    .loading-scene { gap:10px; width:min(60vw,400px); }
-    .loading-title { font-size:clamp(34px,13dvh,52px); }
-    .friends img { height:clamp(110px, 34vh, 250px); }
-    #a2hs { font-size:10px; padding:3px 6px; }
-  }
-  @media (prefers-reduced-motion:reduce) { #fill { transition:none; } }
+  #a2hs { position:absolute; left:50%; bottom:1.5dvh; transform:translateX(-50%); width:max-content; max-width:92vw; padding:4px 10px; background:var(--ink); color:var(--fg); font-size:11px; border-radius:6px; }
+  /* 跑步的角色：十隻排成一條接兩次，一直往左跑；每隻是一張大圖裡的一列，6 格輪流換 */
+  .runners { position:absolute; left:0; bottom:calc(var(--bh) * .185); width:100%; overflow:hidden; line-height:0; }
+  .runners .belt { display:flex; width:max-content; animation:belt 18s linear infinite; }
+  .runners i { flex:none; display:block; width:var(--rw); height:var(--rh); margin-right:calc(var(--rw) * .3);
+    background:url("loading/runners.webp?v=1") 0 calc(var(--rh) * var(--row) * -1) / calc(var(--rw) * 6) calc(var(--rh) * 10) no-repeat;
+    animation:run .54s steps(6) infinite; animation-delay:calc(var(--row) * -.2s); }
+  @keyframes belt { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+  @keyframes run { from { background-position-x:0; } to { background-position-x:calc(var(--rw) * -6); } }
+  @media (min-aspect-ratio: 2/1) { :root { --rh:calc(var(--bh) * .28); } .loading-ui { top:33dvh; padding:1.6dvh 0 1.2dvh; } .loading-title img { height:min(32dvh, 19vw); } }
+  @media (prefers-reduced-motion: reduce) { .runners .belt, .runners i { animation:none; } #fill { transition:none; } }
+  /* 只做橫式：手機、平板拿直的時候蓋住整個畫面，請玩家轉橫 */
+  #rotate { display:none; position:fixed; inset:0; z-index:20; background:var(--bg); color:var(--fg);
+    flex-direction:column; align-items:center; justify-content:center; gap:22px; text-align:center; }
+  #rotate svg { width:120px; height:120px; animation:turn 2.4s ease-in-out infinite; }
+  #rotate b { font-size:24px; font-weight:500; letter-spacing:.06em; }
+  #rotate span { font-size:14px; color:var(--dim); }
+  @keyframes turn { 0%,25% { transform:rotate(0); } 60%,100% { transform:rotate(-90deg); } }
+  @media (orientation:portrait) and (pointer:coarse) { #rotate { display:flex; } }
 </style>
 </head>
 <body>
 <div id="stage">
   <canvas id="unity-canvas" tabindex="-1"></canvas>
   <div id="overlay">
-    <div class="loading-scene">
-      <h1 class="loading-title">釣魚人生</h1>
-      <p class="friends" aria-hidden="true"><span class="belt"><img src="loading/friends-ten.webp?v=1" alt="" width="2500" height="300" fetchpriority="high"><img src="loading/friends-ten.webp?v=1" alt="" width="2500" height="300"></span></p>
-      <div class="loading-ui">
-        <div id="trackwrap"><div id="track"><div id="fill"></div></div><span id="pct" aria-hidden="true"></span></div>
-        <p id="status" role="status">載入中，遊戲即將開始</p>
-        <p id="error" role="alert" hidden></p>
-        <p id="a2hs" hidden>想要全螢幕：點 Safari 下方的「分享」→「加入主畫面」，之後從主畫面打開。</p>
-      </div>
+    <h1 class="loading-title"><img src="loading/title.webp?v=1" alt="釣魚人生" width="900" height="379" fetchpriority="high"></h1>
+    <div class="loading-ui">
+      <div id="trackwrap"><div id="track"><div id="fill"></div></div></div>
+      <p id="status" role="status">載入中，遊戲即將開始　<span id="pct" aria-hidden="true"></span></p>
+      <p id="error" role="alert" hidden></p>
     </div>
+    <p class="runners" aria-hidden="true"><span class="belt" id="belt"></span></p>
+    <p id="a2hs" hidden>想要全螢幕：點 Safari 下方的「分享」→「加入主畫面」，之後從主畫面打開。</p>
+  </div>
+  <div id="rotate" role="alert">
+    <svg viewBox="0 0 120 120" fill="none" stroke="#fff8e2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="38" y="14" width="44" height="92" rx="9"/><path d="M54 95h12"/></svg>
+    <b>請把手機轉成橫的</b>
+    <span>釣魚人生是橫向畫面的遊戲</span>
   </div>
 </div>
 <script>
 (function () {
+  // 跑步的角色：十隻排兩輪（走完一輪剛好接回開頭）
+  var belt = document.getElementById("belt"), h = "";
+  for (var i = 0; i < 20; i++) h += '<i style="--row:' + (i % 10) + '"></i>';
+  belt.innerHTML = h;
   var canvas = document.getElementById("unity-canvas"), overlay = document.getElementById("overlay");
   var statusEl = document.getElementById("status"), errorEl = document.getElementById("error"), fill = document.getElementById("fill");
   var started = false;
