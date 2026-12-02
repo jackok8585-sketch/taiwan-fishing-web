@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest?v=5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
-<link rel="preload" as="image" href="loading/friends-toy.webp?v=1">
+<link rel="preload" as="image" href="loading/friends-ten.webp?v=1">
 <link rel="preload" as="font" type="font/woff2" href="loading/shs-title.woff2" crossorigin>
 <style>
   /* 2026-12-01 讀取頁改成玩具風（使用者指定，跟遊戲裡的新介面同一套）：深棕底、思源黑體、細金線、平塗的讀取條、五隻高清角色站成一排。
@@ -33,7 +33,12 @@
   .loading-title { margin:0; font-family:"SHS Title","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; font-weight:700;
     font-size:clamp(44px,13vw,84px); line-height:1.1; letter-spacing:.06em; text-indent:.06em; color:var(--fg); }
   .friends { width:100%; margin:0; padding-bottom:0; border-bottom:1.5px solid var(--gold); line-height:0; }
-  .friends img { display:block; width:94%; height:auto; margin:0 auto; }
+  /* 十隻角色排成一長條，像跑馬燈一樣一直往左走：同一張圖接兩次，走完一張的寬度剛好接回開頭 */
+  .friends { overflow:hidden; width:100vw; flex:none; }
+  .friends .belt { display:flex; width:max-content; animation:belt 36s linear infinite; }
+  .friends img { display:block; flex:none; height:clamp(110px, 30vh, 230px); width:auto; margin:0; }
+  @keyframes belt { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .friends .belt { animation:none; } }
   .loading-ui { display:flex; flex-direction:column; align-items:center; gap:10px; width:100%; }
   #trackwrap { position:relative; width:min(68%,300px); }
   #pct { position:absolute; left:calc(100% + 12px); top:50%; transform:translateY(-50%); color:var(--dim); font-size:14px; white-space:nowrap; }
@@ -46,7 +51,7 @@
   @media (orientation:landscape) and (max-height:480px) {
     .loading-scene { gap:10px; width:min(60vw,400px); }
     .loading-title { font-size:clamp(34px,13dvh,52px); }
-    .friends img { width:66%; }
+    .friends img { height:clamp(110px, 34vh, 250px); }
     #a2hs { font-size:10px; padding:3px 6px; }
   }
   @media (prefers-reduced-motion:reduce) { #fill { transition:none; } }
@@ -58,7 +63,7 @@
   <div id="overlay">
     <div class="loading-scene">
       <h1 class="loading-title">釣魚人生</h1>
-      <p class="friends" aria-hidden="true"><img src="loading/friends-toy.webp?v=1" alt="" width="1132" height="300" fetchpriority="high"></p>
+      <p class="friends" aria-hidden="true"><span class="belt"><img src="loading/friends-ten.webp?v=1" alt="" width="2500" height="300" fetchpriority="high"><img src="loading/friends-ten.webp?v=1" alt="" width="2500" height="300"></span></p>
       <div class="loading-ui">
         <div id="trackwrap"><div id="track"><div id="fill"></div></div><span id="pct" aria-hidden="true"></span></div>
         <p id="status" role="status">載入中，遊戲即將開始</p>
