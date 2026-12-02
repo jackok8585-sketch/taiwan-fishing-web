@@ -22,7 +22,8 @@
      舊的圖和字型（friends-*.webp、wordmark-*.png、Cubic_11.woff2、shs-title.woff2）留在 loading/ 沒有刪 */
   :root { --bg:#42341a; --fg:#fff8e2; --dim:#e2d2ae; --gold:#c4a45c; --ink:#4a341a; color-scheme:dark;
     --bh:max(100dvh, 52.15vw);                 /* 背景圖顯示出來的高度（圖貼齊下緣、鋪滿畫面） */
-    --rh:calc(var(--bh) * .33); --rw:calc(var(--rh) * 160 / 208); }
+    --rh:calc(var(--bh) * .28); --rw:calc(var(--rh) * 160 / 208);
+    --loop:max(calc(var(--rw) * 13), calc(100vw + var(--rw))); }      /* 十隻角色走完一輪的距離：至少比畫面寬一隻 */
   @font-face { font-family:"SHS Body"; src:url("loading/shs-body.woff2") format("woff2"); font-weight:500; font-display:swap; }
   html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--fg);
     font-family:"SHS Body","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
@@ -32,10 +33,10 @@
   #overlay { position:absolute; inset:0; overflow:hidden; text-align:center; pointer-events:none;
     background:#9fdcf5 url("loading/harbour.webp?v=1") center bottom / cover no-repeat; }
   #overlay[hidden], #error[hidden], #a2hs[hidden] { display:none; }
-  .loading-title { position:absolute; top:1.5dvh; left:50%; transform:translateX(-52%); margin:0; line-height:0; }
+  .loading-title { position:absolute; top:12dvh; left:50%; transform:translateX(-52%); margin:0; line-height:0; }
   .loading-title img { display:block; height:min(34dvh, 19vw); width:auto; }
-  .loading-ui { position:absolute; top:36dvh; left:50%; transform:translateX(-50%); box-sizing:border-box; width:min(46vw, 460px);
-    display:flex; flex-direction:column; align-items:center; gap:1.2dvh; padding:2dvh 0 1.6dvh;
+  .loading-ui { position:absolute; bottom:2.5dvh; left:50%; transform:translateX(-50%); box-sizing:border-box; width:min(46vw, 460px);
+    display:flex; flex-direction:column; align-items:center; gap:.8dvh; padding:1.4dvh 0 1dvh;
     border-top:2px solid var(--gold); border-bottom:2px solid var(--gold); }
   #trackwrap { width:78%; }
   #track { box-sizing:border-box; width:100%; height:12px; background:var(--ink); border-radius:6px; overflow:hidden; }
@@ -44,17 +45,17 @@
   #status { color:var(--fg); font-weight:500; letter-spacing:.04em;
     text-shadow:-2px 0 var(--ink),2px 0 var(--ink),0 -2px var(--ink),0 2px var(--ink),-1.5px -1.5px var(--ink),1.5px -1.5px var(--ink),-1.5px 1.5px var(--ink),1.5px 1.5px var(--ink); }
   #error { max-width:100%; padding:6px 10px; background:#2a2010; color:#ffb4a4; font-size:13px; border-radius:6px; overflow-wrap:anywhere; }
-  #a2hs { position:absolute; left:50%; bottom:1.5dvh; transform:translateX(-50%); width:max-content; max-width:92vw; padding:4px 10px; background:var(--ink); color:var(--fg); font-size:11px; border-radius:6px; }
-  /* 跑步的角色：十隻排成一條接兩次，一直往左跑；每隻是一張大圖裡的一列，6 格輪流換 */
-  .runners { position:absolute; left:0; bottom:calc(var(--bh) * .185); width:100%; overflow:hidden; line-height:0; }
-  .runners .belt { display:flex; width:max-content; animation:belt 18s linear infinite; }
-  .runners i { flex:none; display:block; width:var(--rw); height:var(--rh); margin-right:calc(var(--rw) * .3);
-    background:url("loading/runners.webp?v=1") 0 calc(var(--rh) * var(--row) * -1) / calc(var(--rw) * 6) calc(var(--rh) * 10) no-repeat;
-    animation:run .54s steps(6) infinite; animation-delay:calc(var(--row) * -.2s); }
-  @keyframes belt { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+  #a2hs { position:absolute; left:50%; top:1.5dvh; transform:translateX(-50%); width:max-content; max-width:92vw; padding:4px 10px; background:var(--ink); color:var(--fg); font-size:11px; border-radius:6px; }
+  /* 走路的角色：十隻等距離排開，一直往左走；每隻自己移動（不用一整條很長的帶子：手機上太寬的圖層會被切掉一塊）。
+     每隻是一張大圖裡的一列，6 格輪流換 */
+  .runners { position:absolute; left:0; bottom:calc(var(--bh) * .165); width:100%; height:var(--rh); overflow:hidden; line-height:0; margin:0; }
+  .runners i { position:absolute; left:0; top:0; display:block; width:var(--rw); height:var(--rh);
+    background:url("loading/runners.webp?v=2") 0 calc(var(--rh) * var(--row) * -1) / calc(var(--rw) * 6) calc(var(--rh) * 10) no-repeat;
+    animation:belt 20s linear infinite, run .6s steps(6) infinite; animation-delay:calc(var(--row) * -2s), calc(var(--row) * -.2s); }
+  @keyframes belt { from { transform:translateX(calc(var(--loop) - var(--rw))); } to { transform:translateX(calc(var(--rw) * -1)); } }
   @keyframes run { from { background-position-x:0; } to { background-position-x:calc(var(--rw) * -6); } }
-  @media (min-aspect-ratio: 2/1) { :root { --rh:calc(var(--bh) * .28); } .loading-ui { top:33dvh; padding:1.6dvh 0 1.2dvh; } .loading-title img { height:min(32dvh, 19vw); } }
-  @media (prefers-reduced-motion: reduce) { .runners .belt, .runners i { animation:none; } #fill { transition:none; } }
+  @media (min-aspect-ratio: 2/1) { :root { --rh:calc(var(--bh) * .28); } .loading-title { top:11dvh; } .loading-title img { height:min(32dvh, 19vw); } }
+  @media (prefers-reduced-motion: reduce) { .runners i { animation:none; transform:translateX(calc(var(--row) * var(--loop) / 10)); } #fill { transition:none; } }
   /* 只做橫式：手機、平板拿直的時候蓋住整個畫面，請玩家轉橫 */
   #rotate { display:none; position:fixed; inset:0; z-index:20; background:var(--bg); color:var(--fg);
     flex-direction:column; align-items:center; justify-content:center; gap:22px; text-align:center; }
@@ -86,9 +87,9 @@
 </div>
 <script>
 (function () {
-  // 跑步的角色：十隻排兩輪（走完一輪剛好接回開頭）
+  // 走路的角色：十隻
   var belt = document.getElementById("belt"), h = "";
-  for (var i = 0; i < 20; i++) h += '<i style="--row:' + (i % 10) + '"></i>';
+  for (var i = 0; i < 10; i++) h += '<i style="--row:' + (i % 10) + '"></i>';
   belt.innerHTML = h;
   var canvas = document.getElementById("unity-canvas"), overlay = document.getElementById("overlay");
   var statusEl = document.getElementById("status"), errorEl = document.getElementById("error"), fill = document.getElementById("fill");
