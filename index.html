@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>釣魚人生</title>
+<title>釣之夢</title>
 <meta name="description" content="在八斗子開船、拋竿、搏魚的 3D 釣魚遊戲。瀏覽器直接玩，手機電腦都可以。">
-<meta name="theme-color" content="#42341a">
+<meta name="theme-color" content="#163a68">
 <!-- 加入主畫面後全螢幕（iPhone、Android） -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="釣魚人生">
+<meta name="apple-mobile-web-app-title" content="釣之夢">
 <link rel="manifest" href="manifest.webmanifest?v=6">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
-<link rel="preload" as="image" href="loading/harbour.webp?v=1">
-<link rel="preload" as="image" href="loading/title.webp?v=1">
+<link rel="preload" as="image" href="loading/harbour2.webp?v=1">
+<link rel="preload" as="image" href="loading/title2.webp?v=1">
 <style>
   /* 2026-12-02 讀取頁照 83 號定案圖（使用者指定，跟登入頁同一套）：玩具港口背景、棕色外框的標題圖、兩條細金線中間的讀取條、
      十隻角色在棧橋上像跑馬燈一樣跑過去。整個遊戲只做橫式：手機拿直的時候蓋上「請把手機轉橫」。
      舊的圖和字型（friends-*.webp、wordmark-*.png、Cubic_11.woff2、shs-title.woff2）留在 loading/ 沒有刪 */
-  :root { --bg:#42341a; --fg:#fff8e2; --dim:#e2d2ae; --gold:#c4a45c; --ink:#4a341a; color-scheme:dark;
+  :root { --bg:#163a68; --fg:#ffffff; --dim:#cfe9f8; --gold:#9fd6f2; --ink:#163a68; color-scheme:dark;      /* 2026-12-04 改名《釣之夢》：棕色換成深藍那一套（--gold 現在是淡藍的線） */
     --bh:max(100dvh, 52.15vw);                 /* 背景圖顯示出來的高度（圖貼齊下緣、鋪滿畫面） */
     --rh:calc(var(--bh) * .28); --rw:calc(var(--rh) * 160 / 208);
     --loop:max(calc(var(--rw) * 13), calc(100vw + var(--rw))); }      /* 十隻角色走完一輪的距離：至少比畫面寬一隻 */
@@ -31,20 +31,23 @@
   #stage { position:fixed; inset:0; height:100dvh; }
   #unity-canvas { display:block; width:100%; height:100%; background:var(--bg); outline:none; touch-action:none; }
   #overlay { position:absolute; inset:0; overflow:hidden; text-align:center; pointer-events:none;
-    background:#9fdcf5 url("loading/harbour.webp?v=1") center bottom / cover no-repeat; }
+    background:#9fdcf5 url("loading/harbour2.webp?v=1") center bottom / cover no-repeat; }
   #overlay[hidden], #error[hidden], #a2hs[hidden] { display:none; }
-  .loading-title { position:absolute; top:6dvh; left:50%; transform:translateX(-52%); margin:0; line-height:0; z-index:1; }      /* 2026-12-03 使用者選丙：標題放大約六成 */
-  .loading-title img { display:block; height:min(55dvh, 31vw); width:auto; }
+  /* 《釣之夢》標誌（171 號定案圖）：三個字對準畫面中線；標誌的下緣（水痕）壓在背景的海面上（背景高度的一半），下面接著圖裡的倒影。
+     --lh＝標誌本身的高（不含倒影，佔整張圖的 0.883）：不超過畫面高的 46%、不超出畫面上緣、寬不超過畫面 */
+  .loading-title { --lh:min(46dvh, calc(97dvh - var(--bh) * .5), 37.8vw);
+    position:absolute; bottom:calc(var(--bh) * .5 - var(--lh) * .1325); left:50%; transform:translateX(-50%); margin:0; line-height:0; z-index:1; }
+  .loading-title img { display:block; height:calc(var(--lh) / .883); width:auto; }
   .loading-ui { position:absolute; z-index:3; bottom:2.5dvh; left:50%; transform:translateX(-50%); box-sizing:border-box; width:min(46vw, 460px);
     display:flex; flex-direction:column; align-items:center; gap:.8dvh; padding:1.4dvh 0 1dvh;
     border-top:2px solid var(--gold); border-bottom:2px solid var(--gold); }
   #trackwrap { width:78%; }
   #track { box-sizing:border-box; width:100%; height:12px; background:var(--ink); border-radius:6px; overflow:hidden; }
-  #fill { width:0%; height:100%; background:#f3d05c; border-radius:6px; transition:width .2s; }
+  #fill { width:0%; height:100%; background:#8fd8f6; border-radius:6px; transition:width .2s; }
   p { margin:0; font-size:clamp(13px,2.1vw,20px); line-height:1.4; }
   #status { color:var(--fg); font-weight:500; letter-spacing:.04em;
     text-shadow:-2px 0 var(--ink),2px 0 var(--ink),0 -2px var(--ink),0 2px var(--ink),-1.5px -1.5px var(--ink),1.5px -1.5px var(--ink),-1.5px 1.5px var(--ink),1.5px 1.5px var(--ink); }
-  #error { max-width:100%; padding:6px 10px; background:#2a2010; color:#ffb4a4; font-size:13px; border-radius:6px; overflow-wrap:anywhere; }
+  #error { max-width:100%; padding:6px 10px; background:#0e2747; color:#ffb4a4; font-size:13px; border-radius:6px; overflow-wrap:anywhere; }
   #a2hs { position:absolute; z-index:3; left:50%; top:1.5dvh; transform:translateX(-50%); width:max-content; max-width:92vw; padding:4px 10px; background:var(--ink); color:var(--fg); font-size:11px; border-radius:6px; }
   /* 走路的角色：十隻等距離排開，一直往左走；每隻自己移動（不用一整條很長的帶子：手機上太寬的圖層會被切掉一塊）。
      每隻是一張大圖裡的一列，6 格輪流換 */
@@ -54,7 +57,8 @@
     animation:belt 20s linear infinite, run .6s steps(6) infinite; animation-delay:calc(var(--row) * -2s), calc(var(--row) * -.2s); }
   @keyframes belt { from { transform:translateX(calc(var(--loop) - var(--rw))); } to { transform:translateX(calc(var(--rw) * -1)); } }
   @keyframes run { from { background-position-x:0; } to { background-position-x:calc(var(--rw) * -6); } }
-  @media (min-aspect-ratio: 2/1) { :root { --rh:calc(var(--bh) * .28); } .loading-title { top:6dvh; } .loading-title img { height:min(55dvh, 31vw); } }
+  @media (min-aspect-ratio: 2/1) { :root { --rh:calc(var(--bh) * .28); }      /* 手機橫拿（很寬）：背景上緣被切掉，標誌的水痕往下放一點、標誌可以大一點 */
+    .loading-title { --lh:min(50dvh, calc(97dvh - var(--bh) * .45), 37.8vw); bottom:calc(var(--bh) * .45 - var(--lh) * .1325); } }
   @media (prefers-reduced-motion: reduce) { .runners i { animation:none; transform:translateX(calc(var(--row) * var(--loop) / 10)); } #fill { transition:none; } }
   /* 只做橫式：手機、平板拿直的時候蓋住整個畫面，請玩家轉橫 */
   #rotate { display:none; position:fixed; inset:0; z-index:20; background:var(--bg); color:var(--fg);
@@ -70,7 +74,7 @@
 <div id="stage">
   <canvas id="unity-canvas" tabindex="-1"></canvas>
   <div id="overlay">
-    <h1 class="loading-title"><img src="loading/title.webp?v=1" alt="釣魚人生" width="900" height="379" fetchpriority="high"></h1>
+    <h1 class="loading-title"><img src="loading/title2.webp?v=1" alt="釣之夢" width="1600" height="745" fetchpriority="high"></h1>
     <div class="loading-ui">
       <div id="trackwrap"><div id="track"><div id="fill"></div></div></div>
       <p id="status" role="status">載入中，遊戲即將開始　<span id="pct" aria-hidden="true"></span></p>
@@ -80,9 +84,9 @@
     <p id="a2hs" hidden>想要全螢幕：點 Safari 下方的「分享」→「加入主畫面」，之後從主畫面打開。</p>
   </div>
   <div id="rotate" role="alert">
-    <svg viewBox="0 0 120 120" fill="none" stroke="#fff8e2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="38" y="14" width="44" height="92" rx="9"/><path d="M54 95h12"/></svg>
+    <svg viewBox="0 0 120 120" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="38" y="14" width="44" height="92" rx="9"/><path d="M54 95h12"/></svg>
     <b>請把手機轉成橫的</b>
-    <span>釣魚人生是橫向畫面的遊戲</span>
+    <span>釣之夢是橫向畫面的遊戲</span>
   </div>
 </div>
 <script>
@@ -114,7 +118,7 @@
     codeUrl: "Build/Web.wasm.unityweb",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "TaiwanFishing",
-    productName: "釣魚人生",
+    productName: "釣之夢",
     productVersion: "0.1.0",
     showBanner: function (msg, type) { if (type === "error") fail(String(msg).replace(/<[^>]+>/g, "")); }
   };
