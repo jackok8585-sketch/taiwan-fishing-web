@@ -3,5 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 cp ../Web/Build/Web.* Build/
+# 更新四個遊戲檔的共同版本，避免新舊快取混用。
+python3 version_build.py
 git add -A
 git commit -m "${1:-更新網頁版}" || echo "沒有變更"

@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
 <link rel="preload" as="image" href="loading/harbour2.webp?v=1">
-<link rel="preload" as="image" href="loading/title2.webp?v=1">
+<link rel="preload" as="image" href="loading/title2.webp?v=cute-20261204">
 <style>
   /* 2026-12-02 讀取頁照 83 號定案圖（使用者指定，跟登入頁同一套）：玩具港口背景、棕色外框的標題圖、兩條細金線中間的讀取條、
      十隻角色在棧橋上像跑馬燈一樣跑過去。整個遊戲只做橫式：手機拿直的時候蓋上「請把手機轉橫」。
@@ -34,10 +34,10 @@
     background:#9fdcf5 url("loading/harbour2.webp?v=1") center bottom / cover no-repeat; }
   #overlay[hidden], #error[hidden], #a2hs[hidden] { display:none; }
   /* 《釣之夢》標誌（171 號定案圖）：三個字對準畫面中線；標誌的下緣（水痕）壓在背景的海面上（背景高度的一半），下面接著圖裡的倒影。
-     --lh＝標誌本身的高（不含倒影，佔整張圖的 0.883）：不超過畫面高的 46%、不超出畫面上緣、寬不超過畫面 */
+     --lh＝新版完整字標的高（不含倒影；新版不使用倒影）：不超過畫面高的 46%、不超出畫面上緣、寬不超過畫面 */
   .loading-title { --lh:min(46dvh, calc(97dvh - var(--bh) * .5), 37.8vw);
-    position:absolute; bottom:calc(var(--bh) * .5 - var(--lh) * .1325); left:50%; transform:translateX(-50%); margin:0; line-height:0; z-index:1; }
-  .loading-title img { display:block; height:calc(var(--lh) / .883); width:auto; }
+    position:absolute; bottom:calc(var(--bh) * .5); left:50%; transform:translateX(-50%); margin:0; line-height:0; z-index:1; }
+  .loading-title img { display:block; height:var(--lh); width:auto; }
   .loading-ui { position:absolute; z-index:3; bottom:2.5dvh; left:50%; transform:translateX(-50%); box-sizing:border-box; width:min(46vw, 460px);
     display:flex; flex-direction:column; align-items:center; gap:.8dvh; padding:1.4dvh 0 1dvh;
     border-top:2px solid var(--gold); border-bottom:2px solid var(--gold); }
@@ -58,7 +58,7 @@
   @keyframes belt { from { transform:translateX(calc(var(--loop) - var(--rw))); } to { transform:translateX(calc(var(--rw) * -1)); } }
   @keyframes run { from { background-position-x:0; } to { background-position-x:calc(var(--rw) * -6); } }
   @media (min-aspect-ratio: 2/1) { :root { --rh:calc(var(--bh) * .28); }      /* 手機橫拿（很寬）：背景上緣被切掉，標誌的水痕往下放一點、標誌可以大一點 */
-    .loading-title { --lh:min(50dvh, calc(97dvh - var(--bh) * .45), 37.8vw); bottom:calc(var(--bh) * .45 - var(--lh) * .1325); } }
+    .loading-title { --lh:min(50dvh, calc(97dvh - var(--bh) * .45), 37.8vw); bottom:calc(var(--bh) * .45); } }
   @media (prefers-reduced-motion: reduce) { .runners i { animation:none; transform:translateX(calc(var(--row) * var(--loop) / 10)); } #fill { transition:none; } }
   /* 只做橫式：手機、平板拿直的時候蓋住整個畫面，請玩家轉橫 */
   #rotate { display:none; position:fixed; inset:0; z-index:20; background:var(--bg); color:var(--fg);
@@ -74,7 +74,7 @@
 <div id="stage">
   <canvas id="unity-canvas" tabindex="-1"></canvas>
   <div id="overlay">
-    <h1 class="loading-title"><img src="loading/title2.webp?v=1" alt="釣之夢" width="1600" height="745" fetchpriority="high"></h1>
+    <h1 class="loading-title"><img src="loading/title2.webp?v=cute-20261204" alt="釣之夢" width="1600" height="745" fetchpriority="high"></h1>
     <div class="loading-ui">
       <div id="trackwrap"><div id="track"><div id="fill"></div></div></div>
       <p id="status" role="status">載入中，遊戲即將開始　<span id="pct" aria-hidden="true"></span></p>
@@ -113,9 +113,9 @@
 
   var config = {
     arguments: [],
-    dataUrl: "Build/Web.data.unityweb",
-    frameworkUrl: "Build/Web.framework.js.unityweb",
-    codeUrl: "Build/Web.wasm.unityweb",
+    dataUrl: "Build/Web.data.unityweb?v=c31869e2fd37962e",
+    frameworkUrl: "Build/Web.framework.js.unityweb?v=c31869e2fd37962e",
+    codeUrl: "Build/Web.wasm.unityweb?v=c31869e2fd37962e",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "TaiwanFishing",
     productName: "釣之夢",
@@ -124,7 +124,7 @@
   };
   if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
   var script = document.createElement("script");
-  script.src = "Build/Web.loader.js";
+  script.src = "Build/Web.loader.js?v=c31869e2fd37962e";
   script.onerror = function () { fail("讀不到遊戲載入程式"); };
   script.onload = function () {
     createUnityInstance(canvas, config, function (p) {
