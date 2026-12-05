@@ -113,9 +113,9 @@
 
   var config = {
     arguments: [],
-    dataUrl: "Build/Web.data.unityweb?v=7000e7406a5cd7b1",
-    frameworkUrl: "Build/Web.framework.js.unityweb?v=7000e7406a5cd7b1",
-    codeUrl: "Build/Web.wasm.unityweb?v=7000e7406a5cd7b1",
+    dataUrl: "Build/Web.data.unityweb?v=54ad714df2e44199",
+    frameworkUrl: "Build/Web.framework.js.unityweb?v=54ad714df2e44199",
+    codeUrl: "Build/Web.wasm.unityweb?v=54ad714df2e44199",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "TaiwanFishing",
     productName: "釣之夢",
@@ -124,7 +124,7 @@
   };
   if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
   var script = document.createElement("script");
-  script.src = "Build/Web.loader.js?v=7000e7406a5cd7b1";
+  script.src = "Build/Web.loader.js?v=54ad714df2e44199";
   script.onerror = function () { fail("讀不到遊戲載入程式"); };
   script.onload = function () {
     createUnityInstance(canvas, config, function (p) {
