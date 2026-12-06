@@ -11,9 +11,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="釣之夢">
-<link rel="manifest" href="manifest.webmanifest?v=6">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
+<link rel="manifest" href="manifest.webmanifest?v=7">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=5">
 <link rel="preload" as="image" href="loading/harbour2.webp?v=1">
 <link rel="preload" as="image" href="loading/title2.webp?v=cute-20261204">
 <style>
@@ -112,9 +112,9 @@
 
   var config = {
     arguments: [],
-    dataUrl: "Build/Web.data.unityweb?v=a665b11a9edc3327",
-    frameworkUrl: "Build/Web.framework.js.unityweb?v=a665b11a9edc3327",
-    codeUrl: "Build/Web.wasm.unityweb?v=a665b11a9edc3327",
+    dataUrl: "Build/Web.data.unityweb?v=1ed2fb2d67f5198f",
+    frameworkUrl: "Build/Web.framework.js.unityweb?v=1ed2fb2d67f5198f",
+    codeUrl: "Build/Web.wasm.unityweb?v=1ed2fb2d67f5198f",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "TaiwanFishing",
     productName: "釣之夢",
@@ -123,7 +123,7 @@
   };
   if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
   var script = document.createElement("script");
-  script.src = "Build/Web.loader.js?v=a665b11a9edc3327";
+  script.src = "Build/Web.loader.js?v=1ed2fb2d67f5198f";
   script.onerror = function () { fail("讀不到遊戲載入程式"); };
   script.onload = function () {
     createUnityInstance(canvas, config, function (p) {
