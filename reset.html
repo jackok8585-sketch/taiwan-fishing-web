@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- 《釣之夢》重設密碼頁（2026-12-08，Claude）。玩家在遊戲按「忘記密碼？」→ Supabase 寄信 → 信裡的連結開這一頁設新密碼。
+     放在公開網站根目錄（/reset）。用的是公開金鑰（publishable key，本來就設計成放在網頁裡），只能改「拿著這封信連結的那個帳號」的密碼。 -->
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>重設密碼｜釣之夢</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0e2747; color: #cfe9f8; font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  .card { width: min(420px, 90vw); border: 1px solid #9fd6f2; padding: 28px 26px; background: #163a66; clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px); }
+  h1 { margin: 0 0 6px; font-size: 22px; color: #fff; }
+  p { margin: 6px 0 16px; font-size: 15px; line-height: 1.6; }
+  label { display: block; font-size: 14px; margin: 12px 0 4px; }
+  input { width: 100%; box-sizing: border-box; padding: 10px; font-size: 16px; border: 1px solid #9fd6f2; background: #0e2747; color: #fff; }
+  button { margin-top: 18px; width: 100%; padding: 12px; font-size: 17px; border: 0; background: #5cc8ff; color: #0e2747; font-weight: bold; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  .msg { margin-top: 14px; min-height: 1.5em; font-size: 15px; }
+  .bad { color: #ffa894; }
+  .ok { color: #b8f0c0; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>重設密碼</h1>
+  <div id="form">
+    <p>設定新的密碼，設好之後回到遊戲，用新密碼按「登入」。</p>
+    <label for="p1">新密碼（至少 6 個字）</label>
+    <input id="p1" type="password" autocomplete="new-password">
+    <label for="p2">再輸入一次</label>
+    <input id="p2" type="password" autocomplete="new-password">
+    <button id="go">確定</button>
+  </div>
+  <div id="msg" class="msg"></div>
+</div>
+<script>
+(function () {
+  var URL = "https://oejrdeczhcupvhzpozyg.supabase.co";
+  var KEY = "sb_publishable_kkhQv3NicH6wXbWdappsZQ_4-_P7028";
+  var h = new URLSearchParams(location.hash.replace(/^#/, ""));
+  var q = new URLSearchParams(location.search);
+  var token = h.get("access_token");
+  var msg = document.getElementById("msg"), form = document.getElementById("form"), go = document.getElementById("go");
+  function say(t, cls) { msg.textContent = t; msg.className = "msg " + (cls || ""); }
+  var err = h.get("error_description") || q.get("error_description");
+  if (!token) {
+    form.style.display = "none";
+    say(err ? "這個連結不能用了（可能已經過期或用過了）。請回遊戲再按一次「忘記密碼？」。" : "請從重設密碼的信裡點連結打開這一頁。", "bad");
+    return;
+  }
+  history.replaceState(null, "", location.pathname);      // 網址上的通行證拿掉，免得被分享出去
+  go.onclick = function () {
+    var a = document.getElementById("p1").value, b = document.getElementById("p2").value;
+    if (a.length < 6) { say("密碼至少要 6 個字", "bad"); return; }
+    if (a !== b) { say("兩次輸入的不一樣", "bad"); return; }
+    go.disabled = true; say("設定中…");
+    fetch(URL + "/auth/v1/user", { method: "PUT", headers: { "apikey": KEY, "Authorization": "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify({ password: a }) })
+      .then(function (r) { return r.text().then(function (t) { return { ok: r.ok, t: t }; }); })
+      .then(function (r) {
+        if (r.ok) { form.style.display = "none"; say("密碼改好了！回到遊戲，用新密碼按「登入」。", "ok"); return; }
+        go.disabled = false;
+        var t = r.t.toLowerCase();
+        if (t.indexOf("same_password") >= 0 || t.indexOf("different from the old") >= 0) say("新密碼不能跟舊的一樣", "bad");
+        else if (t.indexOf("expired") >= 0 || t.indexOf("jwt") >= 0) say("連結過期了，請回遊戲再按一次「忘記密碼？」", "bad");
+        else if (t.indexOf("weak") >= 0) say("密碼太簡單了，換一個長一點的", "bad");
+        else say("沒有成功，等一下再試", "bad");
+      })
+      .catch(function () { go.disabled = false; say("連不上網路，等一下再試", "bad"); });
+  };
+})();
+</script>
+</body>
+</html>
