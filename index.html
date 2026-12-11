@@ -52,7 +52,7 @@
      每隻是一張大圖裡的一列，6 格輪流換 */
   .runners { position:absolute; left:0; bottom:calc(var(--bh) * .165); width:100%; height:var(--rh); overflow:hidden; line-height:0; margin:0; z-index:2; }      /* 角色蓋在標題上面（手機上標題會碰到角色） */
   .runners i { position:absolute; left:0; top:0; display:block; width:var(--rw); height:var(--rh);
-    background:url("loading/runners.webp?v=2") 0 calc(var(--rh) * var(--row) * -1) / calc(var(--rw) * 6) calc(var(--rh) * 10) no-repeat;
+    background:url("loading/runners.webp?v=3") 0 calc(var(--rh) * var(--row) * -1) / calc(var(--rw) * 6) calc(var(--rh) * 10) no-repeat;
     animation:belt 20s linear infinite, run .6s steps(6) infinite; animation-delay:calc(var(--row) * -2s), calc(var(--row) * -.2s); }
   @keyframes belt { from { transform:translateX(calc(var(--loop) - var(--rw))); } to { transform:translateX(calc(var(--rw) * -1)); } }
   @keyframes run { from { background-position-x:0; } to { background-position-x:calc(var(--rw) * -6); } }
