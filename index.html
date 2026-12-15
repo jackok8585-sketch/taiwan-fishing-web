@@ -14,51 +14,27 @@
 <link rel="manifest" href="manifest.webmanifest?v=7">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=5">
-<link rel="preload" as="image" href="loading/harbour2.webp?v=1">
+<link rel="preload" as="image" href="loading/reef.webp">
 <link rel="preload" as="image" href="loading/title2.webp?v=cute-20261204">
 <style>
-  /* 2026-12-02 讀取頁照 83 號定案圖（使用者指定，跟登入頁同一套）：玩具港口背景、棕色外框的標題圖、兩條細金線中間的讀取條、
-     十隻角色在棧橋上像跑馬燈一樣跑過去。整個遊戲只做橫式：手機拿直的時候蓋上「請把手機轉橫」。
-     舊的圖和字型（friends-*.webp、wordmark-*.png、Cubic_11.woff2、shs-title.woff2）留在 loading/ 沒有刪 */
-  :root { --bg:#163a68; --fg:#ffffff; --dim:#cfe9f8; --gold:#9fd6f2; --ink:#163a68; color-scheme:dark;      /* 2026-12-04 改名《釣之夢》：棕色換成深藍那一套（--gold 現在是淡藍的線） */
-    --bh:max(100dvh, 52.15vw);                 /* 背景圖顯示出來的高度（圖貼齊下緣、鋪滿畫面） */
-    --rh:calc(var(--bh) * .28); --rw:calc(var(--rh) * 160 / 208);
-    --loop:max(calc(var(--rw) * 13), calc(100vw + var(--rw))); }      /* 十隻角色走完一輪的距離：至少比畫面寬一隻 */
+  :root { --bg:#163a68; --fg:white; --dim:#cfe9f8; --ink:#163a68; color-scheme:dark }
   @font-face { font-family:"SHS Body"; src:url("loading/shs-body.woff2") format("woff2"); font-weight:500; font-display:swap; }
   html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--fg);
     font-family:"SHS Body","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
     overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   #stage { position:fixed; inset:0; height:100dvh; }
   #unity-canvas { display:block; width:100%; height:100%; background:var(--bg); outline:none; touch-action:none; }
-  #overlay { position:absolute; inset:0; overflow:hidden; text-align:center; pointer-events:none;
-    background:#9fdcf5 url("loading/harbour2.webp?v=1") center bottom / cover no-repeat; }
-  #overlay[hidden], #error[hidden], #a2hs[hidden] { display:none; }
-  /* 《釣之夢》標誌（171 號定案圖）：三個字對準畫面中線；標誌的下緣（水痕）壓在背景的海面上（背景高度的一半），下面接著圖裡的倒影。
-     --lh＝新版完整字標的高（不含倒影；新版不使用倒影）：不超過畫面高的 46%、不超出畫面上緣、寬不超過畫面 */
-  .loading-title { --lh:min(46dvh, calc(97dvh - var(--bh) * .5), 37.8vw);
-    position:absolute; bottom:calc(var(--bh) * .5); left:50%; transform:translateX(-50%); margin:0; line-height:0; z-index:1; }
-  .loading-title img { display:block; height:var(--lh); width:auto; }
-  .loading-ui { position:absolute; z-index:3; bottom:2.5dvh; left:50%; transform:translateX(-50%); box-sizing:border-box; width:min(46vw, 460px);
-    display:flex; flex-direction:column; align-items:center; gap:.8dvh; padding:1.4dvh 0 1dvh; }      /* 2026-12-06 使用者：不要上下兩條淡藍線 */
-  #trackwrap { width:78%; }
-  #track { box-sizing:border-box; width:100%; height:12px; background:var(--ink); border-radius:6px; overflow:hidden; }
-  #fill { width:0%; height:100%; background:#8fd8f6; border-radius:6px; transition:width .2s; }
-  p { margin:0; font-size:clamp(13px,2.1vw,20px); line-height:1.4; }
-  #status { color:var(--fg); font-weight:500; letter-spacing:.04em;
-    text-shadow:-2px 0 var(--ink),2px 0 var(--ink),0 -2px var(--ink),0 2px var(--ink),-1.5px -1.5px var(--ink),1.5px -1.5px var(--ink),-1.5px 1.5px var(--ink),1.5px 1.5px var(--ink); }
+  #overlay {position:absolute;inset:0;background:#031b2d;display:grid;place-items:center;pointer-events:none}
+  #overlay[hidden]{display:none}
+  #error {position:absolute;bottom:1%;z-index:5;margin:0}
+  main,main *{box-sizing:border-box}
+main{display:grid;place-items:center;width:min(100vw,230dvh);aspect-ratio:2;height:min(100dvh,56.25vw);position:relative;container-type:size;overflow:hidden;background:#00769b url(loading/reef.webp) center/cover}main canvas,.sea{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.sea{background:linear-gradient(0deg,#001d4280,transparent 25%),radial-gradient(ellipse at 50% 43%,#00366e50,transparent 43%)}
+#logo{position:absolute;top:17%;width:36cqw;filter:drop-shadow(0 .65cqw .4cqw #00304799);transition:.5s;left:32%;user-select:none}#trip{position:absolute;top:34%;font-size:4.3cqw;letter-spacing:.15em;text-indent:.15em;text-shadow:0 .3cqw .55cqw #062346,0 0 1.4cqw #052b4b;font-weight:900;text-align:center;opacity:0;transition:.5s}#trip small{display:block;width:fit-content;margin:0 auto 1cqw;padding:.38cqw 1.6cqw;background:#092645e6;font-size:1.42cqw;color:#ffdc76;letter-spacing:.23em}.travel #logo{width:17%;top:5%;left:3%}.travel #trip{opacity:1}
+.frame,.inner,.square{clip-path:polygon(0 var(--c),var(--c) var(--c),var(--c) 0,calc(100% - var(--c)) 0,calc(100% - var(--c)) var(--c),100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,var(--c) calc(100% - var(--c)),0 calc(100% - var(--c)))}
+.hud{position:absolute;bottom:6%;width:39cqw;filter:drop-shadow(0 .4cqw .3cqw #02163390);font-size:1.68cqw}.frame{--c:.69cqw;padding:.16cqw;background:#c8e7fb}.inner{--c:.56cqw;background:linear-gradient(105deg,#153f68,#0b2344 75%);padding:.95cqw 1.5cqw 1.2cqw;position:relative;display:flex;align-items:center;gap:1.2cqw}.square{--c:.4cqw;width:4.3cqw;height:4.3cqw;background:#255784;display:grid;place-items:center}.square svg{width:3.26cqw;fill:none;stroke:#9cecff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.right{flex:1}.bar{height:1.04cqw;background:#061b38;border:.13cqw solid #5384a8;margin-top:.46cqw;padding:.1cqw}#fill{height:100%;background:linear-gradient(90deg,#49c0ec,#90f7ef);border-right:.34cqw solid #ffda70}label{display:flex;align-items:center;justify-content:space-between;font-weight:700;letter-spacing:.07em}main b{color:#ffdb72;font:bold 1.86cqw Arial;letter-spacing:.01em}#float{position:absolute;top:-2%;height:36%;left:78%;transform-origin:50% 0;filter:drop-shadow(.17cqw .28cqw .18cqw #06263866)}#tip{font-size:1.4cqw;text-shadow:0 1px 4px #022b4c;font-weight:bold;margin-top:1cqw;letter-spacing:.04em}#warn{position:absolute;top:62%;font-size:1.4cqw} @media(orientation:portrait){main{height:100dvh;width:100vw;background-size:auto 100%}#logo{width:74cqw;left:13%;top:18%}.travel #logo{width:34%}#trip{font-size:8cqw}#trip small,#tip{font-size:3cqw}.hud{transform:scale(2);bottom:13%}#float{height:20%;left:83%}}
+
   #error { max-width:100%; padding:6px 10px; background:#0e2747; color:#ffb4a4; font-size:13px; border-radius:6px; overflow-wrap:anywhere; }
   #a2hs { position:absolute; z-index:3; left:50%; top:1.5dvh; transform:translateX(-50%); width:max-content; max-width:92vw; padding:4px 10px; background:var(--ink); color:var(--fg); font-size:11px; border-radius:6px; }
-  /* 走路的角色：十隻等距離排開，一直往左走；每隻自己移動（不用一整條很長的帶子：手機上太寬的圖層會被切掉一塊）。
-     每隻是一張大圖裡的一列，6 格輪流換 */
-  .runners { position:absolute; left:0; bottom:calc(var(--bh) * .165); width:100%; height:var(--rh); overflow:hidden; line-height:0; margin:0; z-index:2; }      /* 角色蓋在標題上面（手機上標題會碰到角色） */
-  .runners i { position:absolute; left:0; top:0; display:block; width:var(--rw); height:var(--rh);
-    background:url("loading/runners.webp?v=3") 0 calc(var(--rh) * var(--row) * -1) / calc(var(--rw) * 6) calc(var(--rh) * 10) no-repeat;
-    animation:belt 20s linear infinite, run .6s steps(6) infinite; animation-delay:calc(var(--row) * -2s), calc(var(--row) * -.2s); }
-  @keyframes belt { from { transform:translateX(calc(var(--loop) - var(--rw))); } to { transform:translateX(calc(var(--rw) * -1)); } }
-  @keyframes run { from { background-position-x:0; } to { background-position-x:calc(var(--rw) * -6); } }
-  @media (min-aspect-ratio: 2/1) { :root { --rh:calc(var(--bh) * .28); }      /* 手機橫拿（很寬）：背景上緣被切掉，標誌的水痕往下放一點、標誌可以大一點 */
-    .loading-title { --lh:min(50dvh, calc(97dvh - var(--bh) * .45), 37.8vw); bottom:calc(var(--bh) * .45); } }
-  @media (prefers-reduced-motion: reduce) { .runners i { animation:none; transform:translateX(calc(var(--row) * var(--loop) / 10)); } #fill { transition:none; } }
   /* 只做橫式：手機、平板拿直的時候蓋住整個畫面，請玩家轉橫 */
   #rotate { display:none; position:fixed; inset:0; z-index:20; background:var(--bg); color:var(--fg);
     flex-direction:column; align-items:center; justify-content:center; gap:22px; text-align:center; }
@@ -73,13 +49,15 @@
 <div id="stage">
   <canvas id="unity-canvas" tabindex="-1"></canvas>
   <div id="overlay">
-    <h1 class="loading-title"><img src="loading/title2.webp?v=cute-20261204" alt="釣之夢" width="1600" height="745" fetchpriority="high"></h1>
-    <div class="loading-ui">
-      <div id="trackwrap"><div id="track"><div id="fill"></div></div></div>
-      <p id="status" role="status">載入中，遊戲即將開始　<span id="pct" aria-hidden="true"></span></p>
-      <p id="error" role="alert" hidden></p>
-    </div>
-    <p class="runners" aria-hidden="true"><span class="belt" id="belt"></span></p>
+<main><div class="sea"></div>
+<svg id="float" viewBox="0 0 60 190"><defs><linearGradient id="s"><stop stop-color="#042240" stop-opacity=".5"/><stop offset=".36" stop-color="white" stop-opacity=".4"/><stop offset="1" stop-color="#001534" stop-opacity=".47"/></linearGradient></defs><path d="M30 0V189" stroke="#e4ffff" stroke-width="1.3" opacity=".7"/><g stroke="#072b46" stroke-width="2"><path d="M30 84V166" stroke-width="4"/><rect x="19" y="101" width="22" height="46" rx="11" fill="#e83735"/><path d="M19 118H41V129H19Z" stroke="none" fill="#ffd13c"/><path d="M19 129H41V136A11 11 0 0 1 19 136Z" fill="#7ec351" stroke="none"/><rect x="19" y="101" width="22" height="46" rx="11" fill="url(#s)"/></g></svg>
+<canvas></canvas><canvas id="air"></canvas>
+<img id="logo" alt="釣之夢" src="loading/title2.webp?v=cute-20261204">
+<div id="trip"><small></small><span id="place"></span><div id="tip">上船後，打開地圖查看航程範圍</div></div>
+<div id="warn"></div>
+<div class="hud"><div class="frame"><div class="inner"><div class="square"><svg viewBox="0 0 36 36" id="ico"></svg></div><div class="right"><label><span id="status" role="status">載入魚種</span><b id="pct">0%</b></label><div class="bar"><div id="fill"></div></div></div></div></div></div>
+</main>
+<p id="error" role="alert" hidden></p>
     <p id="a2hs" hidden>想要全螢幕：點 Safari 下方的「分享」→「加入主畫面」，之後從主畫面打開。</p>
   </div>
   <div id="rotate" role="alert">
@@ -90,13 +68,47 @@
 </div>
 <script>
 (function () {
-  // 走路的角色：十隻
-  var belt = document.getElementById("belt"), h = "";
-  for (var i = 0; i < 10; i++) h += '<i style="--row:' + (i % 10) + '"></i>';
-  belt.innerHTML = h;
   var canvas = document.getElementById("unity-canvas"), overlay = document.getElementById("overlay");
   var statusEl = document.getElementById("status"), errorEl = document.getElementById("error"), fill = document.getElementById("fill");
   var started = false;
+const phase=[
+[0,'載入魚種','<path d="M4 18Q15 3 28 16L34 10V26L28 20Q15 33 4 18ZM15 11Q20 18 15 25M14 11L20 6L24 13"/><circle cx="10" cy="17" r="1" fill="#ffcf65"/>'],
+[28,'載入地圖','<path d="M3 9L13 5L23 9L33 5V27L23 31L13 27L3 31ZM13 5V27M23 9V31"/><circle cx="23" cy="15" r="4" fill="#ffcb59" stroke="#ffcb59"/>'],
+[55,'載入裝備','<path d="M5 30L23 7Q30 2 31 11V22Q30 29 25 24L24 21M12 22L18 25M6 26L11 30"/><circle cx="17" cy="24" r="4" stroke="#ffcf64"/>'],
+[78,'載入角色','<path d="M4 15H32L26 11L24 5H12L10 11ZM9 16A9 9 0 0 0 27 16M5 32Q18 20 31 32"/><path stroke="#ffcf64" d="M11 11H25"/>'],
+[92,'準備出海','<path d="M4 19L9 27H26L33 19ZM17 19V4L29 15H17M4 31Q7 28 11 31T19 31T27 31T34 31"/><path d="M17 6L26 14H17" fill="#ffce63" stroke="#ffce63"/>']]
+
+  const counties={'八斗子漁港':'基隆市','花蓮港東堤':'花蓮縣','台中港北堤':'臺中市','安平北堤':'臺南市','山海漁港':'屏東縣','烏石鼻':'臺東縣','澎湖跨海大橋':'澎湖縣','龍洞漁港':'新北市','南方澳漁港':'宜蘭縣','蘭嶼開元漁港':'臺東縣'}
+  let trip=false,previous=''
+  function report(p,stage,title){
+    if(previous!==title){
+      previous=title
+      statusEl.textContent=title
+      document.querySelector('#ico').innerHTML=stage[2]
+    }
+    fill.style.width=p+'%'
+    document.querySelector('#pct').textContent=p+'%'
+  }
+  function boot(f){
+    if(trip||!errorEl.hidden)return
+    // Unity 只提供整體百分比，文案隨進度切換。
+    let p=Math.round(f*100),stage=phase.filter(x=>x[0]<=p).pop()
+    report(p,stage,p===100?'準備完成':stage[1])
+  }
+  window.reefTravel=function(place,p,state){
+    trip=p>=0
+    overlay.hidden=started&&!trip
+    document.querySelector('main').classList.toggle('travel',trip)
+    if(!trip)return
+    document.querySelector('#place').textContent=place
+    document.querySelector('#trip small').textContent=counties[place]||'前往釣場'
+    document.querySelector('#a2hs').hidden=true
+    const i=state===2?4:state===0||p<34?1:0
+    report(p,phase[i],p===100?'準備完成':state===0?'下載釣場資料':i===1?'載入釣場地圖':i===0?'載入當地魚種':'準備出海')
+    if(window.reefWake)window.reefWake()
+  }
+  boot(0)
+
   function fail(msg) {
     statusEl.textContent = "遊戲沒有成功啟動。";
     errorEl.textContent = String(msg).slice(0, 300);
@@ -112,9 +124,9 @@
 
   var config = {
     arguments: [],
-    dataUrl: "Build/Web.data.unityweb?v=6dfdada91d5bf56d",
-    frameworkUrl: "Build/Web.framework.js.unityweb?v=6dfdada91d5bf56d",
-    codeUrl: "Build/Web.wasm.unityweb?v=6dfdada91d5bf56d",
+    dataUrl: "Build/Web.data.unityweb?v=b466057021e6d1ce",
+    frameworkUrl: "Build/Web.framework.js.unityweb?v=b466057021e6d1ce",
+    codeUrl: "Build/Web.wasm.unityweb?v=b466057021e6d1ce",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "TaiwanFishing",
     productName: "釣之夢",
@@ -123,16 +135,14 @@
   };
   if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
   var script = document.createElement("script");
-  script.src = "Build/Web.loader.js?v=6dfdada91d5bf56d";
+  script.src = "Build/Web.loader.js?v=b466057021e6d1ce";
   script.onerror = function () { fail("讀不到遊戲載入程式"); };
   script.onload = function () {
-    createUnityInstance(canvas, config, function (p) {
-      fill.style.width = Math.round(p * 100) + "%";
-      var pct = document.getElementById("pct"); if (pct) pct.textContent = Math.round(p * 100) + "%";
-    }).then(function () { started = true; overlay.hidden = true; canvas.focus(); }).catch(fail);
+    createUnityInstance(canvas, config, boot).then(function () { started = true; overlay.hidden = !trip; canvas.focus(); }).catch(fail);
   };
   document.body.appendChild(script);
 })();
 </script>
+<script async src="loading/reef.js?v=1"></script>
 </body>
 </html>
