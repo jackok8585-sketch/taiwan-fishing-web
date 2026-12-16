@@ -52,6 +52,64 @@ main{display:grid;place-items:center;width:min(100vw,230dvh);aspect-ratio:2;heig
   }
   .travel #release { display:none }
   @media(max-width:640px){ #release{left:max(6px,env(safe-area-inset-left));padding:2px 4px;font-size:10px} }
+
+  /* 創角名稱是唯一限 12 字元的文字欄。只換外觀，保留遊戲的輸入事件和手機鍵盤。 */
+  #life-form:has(input[type="text"][maxlength="12"]) {
+    --edge:#c8e6fc;
+    --n:10px;
+    background:rgba(4,17,40,.65)!important;
+    font-family:inherit!important;
+    overflow:auto;
+  }
+  #life-form form:has(input[type="text"][maxlength="12"]),
+  #life-form input[type="text"][maxlength="12"] + div button {
+    --cut:polygon(0 var(--n),var(--n) var(--n),var(--n) 0,calc(100% - var(--n)) 0,
+      calc(100% - var(--n)) var(--n),100% var(--n),100% calc(100% - var(--n)),
+      calc(100% - var(--n)) calc(100% - var(--n)),calc(100% - var(--n)) 100%,
+      var(--n) 100%,var(--n) calc(100% - var(--n)),0 calc(100% - var(--n)));
+    clip-path:var(--cut);
+  }
+  #life-form form:has(input[type="text"][maxlength="12"]) {
+    position:relative; isolation:isolate; margin:auto;
+    width:min(90vw,392px)!important; padding:18px 24px 22px!important;
+    background:var(--edge)!important; border:0!important; border-radius:0!important;
+    box-shadow:none!important;
+  }
+  #life-form form:has(input[type="text"][maxlength="12"])::before,
+  #life-form input[type="text"][maxlength="12"] + div button::before {
+    content:""; position:absolute; inset:2px; z-index:-1; pointer-events:none;
+    background:var(--face,#173962); clip-path:var(--cut);
+  }
+  #life-form form:has(input[type="text"][maxlength="12"]) > div:first-child {
+    display:flex; align-items:center; justify-content:center; gap:14px;
+    color:#edf7ff!important; letter-spacing:.12em; margin-bottom:16px!important;
+  }
+  #life-form form:has(input[type="text"][maxlength="12"]) > div:first-child::before,
+  #life-form form:has(input[type="text"][maxlength="12"]) > div:first-child::after {
+    content:""; flex:1; height:2px; background:#80b2d7;
+  }
+  #life-form label:has(+input[type="text"][maxlength="12"]) {
+    font-weight:600; color:#cee6fb!important; margin:0 0 7px!important; line-height:1.4;
+  }
+  #life-form input[type="text"][maxlength="12"] {
+    font-weight:600; line-height:1.25; font-family:inherit; appearance:none;
+    background:#0b2447!important; border:2px solid #90bdda!important; border-radius:0!important;
+    color:white!important; caret-color:#ffce4d; outline:none; user-select:text; -webkit-user-select:text;
+  }
+  #life-form input[type="text"][maxlength="12"]:focus { border-color:#ffcf52!important }
+  #life-form input[type="text"][maxlength="12"] + div button {
+    --n:6px; position:relative; isolation:isolate; min-height:44px; font-family:inherit; cursor:pointer;
+    border:0!important; border-radius:0!important; background:var(--edge)!important;
+    color:#e7f4ff!important; --face:#285484;
+  }
+  #life-form input[type="text"][maxlength="12"] + div button:last-child { --face:#fac948; color:#102d56!important }
+  #life-form input[type="text"][maxlength="12"] + div button:focus-visible { --edge:white; text-decoration:underline }
+  #life-form input[type="text"][maxlength="12"] + div button:active { filter:brightness(.85) }
+  @media(max-height:300px) {
+    #life-form form:has(input[type="text"][maxlength="12"]) { padding:10px 20px!important }
+    #life-form form:has(input[type="text"][maxlength="12"]) > div:first-child { margin-bottom:5px!important }
+    #life-form input[type="text"][maxlength="12"] + div { margin-top:8px!important }
+  }
 </style>
 </head>
 <body>
