@@ -30,9 +30,28 @@ async function load(){
  models[id]={vert,idx,tex,n:faces.length}
  }))
 }
+// 以標尾入水處為支點，長湧帶動浮沉，短波和水流分別影響傾角和子線。
+const float=$('#float'),rig=$('#rig'),drift=$('#drift'),wake=$('#wake'),trace=$('#trace'),glint=$('#glint')
+function moveFloat(t){
+ if(!rig){ // 舊版浮標試玩頁
+  float.style.transform='rotate('+(9+Math.sin(t*1.2)*4)+'deg) translateY('+Math.sin(1.7*t)*2+'%)'
+  return
+ }
+ const swell=t*2.05, chop=t*3.83+.7, flow=t*.91
+ const y=3.4*Math.sin(swell)+1.1*Math.sin(chop)
+ const x=5*Math.sin(flow)+1.5*Math.cos(swell)
+ const lean=8+2.6*Math.sin(flow-.6)+1.5*Math.cos(swell-.42)+.6*Math.cos(chop)
+ drift.setAttribute('transform',`translate(${x} ${y})`)
+ rig.setAttribute('transform',`rotate(${lean} 80 54)`)
+ const r=(t/2.9)%1
+ wake.setAttribute('transform',`translate(80 54) rotate(-7) scale(${.44+1.28*r}) translate(-80 -54)`)
+ wake.setAttribute('opacity',.54*Math.sin(Math.PI*r))
+ glint.setAttribute('transform',`translate(0 ${9*Math.sin(swell+.5)+4*Math.sin(chop)})`)
+ trace.setAttribute('d',`M80 224 Q${84+6*Math.sin(flow-.9)} 262 ${93+14*Math.sin(flow-1.4)} 320`)
+}
 function render(t){
  let travel=$('main').classList.contains('travel')
- $('#float').style.transform='rotate('+(9+Math.sin(t*1.2)*4)+'deg) translateY('+Math.sin(1.7*t)*2+'%)'
+ moveFloat(t)
  let W=Math.round(canvas.clientWidth*Math.min(devicePixelRatio,1.5,1600/Math.max(1,canvas.clientWidth))),H=Math.round(canvas.clientHeight*Math.min(devicePixelRatio,1.5,1600/Math.max(1,canvas.clientWidth)))
  if(canvas.width!==W||canvas.height!==H){canvas.width=air.width=W;canvas.height=air.height=H}
  if(gl){
