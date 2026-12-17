@@ -53,62 +53,82 @@ main{display:grid;place-items:center;width:min(100vw,230dvh);aspect-ratio:2;heig
   .travel #release { display:none }
   @media(max-width:640px){ #release{left:max(6px,env(safe-area-inset-left));padding:2px 4px;font-size:10px} }
 
-  /* 創角名稱是唯一限 12 字元的文字欄。只換外觀，保留遊戲的輸入事件和手機鍵盤。 */
-  #life-form:has(input[type="text"][maxlength="12"]) {
+  /* 取名和電郵表單共用遊戲方框。保留原生欄位、鍵盤和事件，不套用到客服。 */
+  #life-form:has(:where(input[type="text"][maxlength="12"],input[type="email"])) {
     --edge:#c8e6fc;
     --n:10px;
     background:rgba(4,17,40,.65)!important;
     font-family:inherit!important;
-    overflow:auto;
+    overflow:auto; overscroll-behavior:contain;
   }
-  #life-form form:has(input[type="text"][maxlength="12"]),
-  #life-form input[type="text"][maxlength="12"] + div button {
+  #life-form:has(:where(input[type="text"][maxlength="12"],input[type="email"])) form,
+  #life-form:has(:where(input[type="text"][maxlength="12"],input[type="email"])) form > div:last-child button {
     --cut:polygon(0 var(--n),var(--n) var(--n),var(--n) 0,calc(100% - var(--n)) 0,
       calc(100% - var(--n)) var(--n),100% var(--n),100% calc(100% - var(--n)),
       calc(100% - var(--n)) calc(100% - var(--n)),calc(100% - var(--n)) 100%,
       var(--n) 100%,var(--n) calc(100% - var(--n)),0 calc(100% - var(--n)));
     clip-path:var(--cut);
   }
-  #life-form form:has(input[type="text"][maxlength="12"]) {
+  #life-form:has(:where(input[type="text"][maxlength="12"],input[type="email"])) form {
     position:relative; isolation:isolate; margin:auto;
     width:min(90vw,392px)!important; padding:18px 24px 22px!important;
     background:var(--edge)!important; border:0!important; border-radius:0!important;
     box-shadow:none!important;
   }
-  #life-form form:has(input[type="text"][maxlength="12"])::before,
-  #life-form input[type="text"][maxlength="12"] + div button::before {
+  #life-form:has(:where(input[type="text"][maxlength="12"],input[type="email"])) form::before,
+  #life-form:has(:where(input[type="text"][maxlength="12"],input[type="email"])) form > div:last-child button::before {
     content:""; position:absolute; inset:2px; z-index:-1; pointer-events:none;
     background:var(--face,#173962); clip-path:var(--cut);
   }
-  #life-form form:has(input[type="text"][maxlength="12"]) > div:first-child {
+  #life-form:has(:where(input[type="text"][maxlength="12"],input[type="email"])) form > div:first-child {
     display:flex; align-items:center; justify-content:center; gap:14px;
     color:#edf7ff!important; letter-spacing:.12em; margin-bottom:16px!important;
   }
-  #life-form form:has(input[type="text"][maxlength="12"]) > div:first-child::before,
-  #life-form form:has(input[type="text"][maxlength="12"]) > div:first-child::after {
+  #life-form:has(:where(input[type="text"][maxlength="12"],input[type="email"])) form > div:first-child::before,
+  #life-form:has(:where(input[type="text"][maxlength="12"],input[type="email"])) form > div:first-child::after {
     content:""; flex:1; height:2px; background:#80b2d7;
   }
-  #life-form label:has(+input[type="text"][maxlength="12"]) {
+  #life-form:has(:where(input[type="text"][maxlength="12"],input[type="email"])) label {
     font-weight:600; color:#cee6fb!important; margin:0 0 7px!important; line-height:1.4;
   }
-  #life-form input[type="text"][maxlength="12"] {
+  #life-form:has(:where(input[type="text"][maxlength="12"],input[type="email"])) input {
     font-weight:600; line-height:1.25; font-family:inherit; appearance:none;
     background:#0b2447!important; border:2px solid #90bdda!important; border-radius:0!important;
     color:white!important; caret-color:#ffce4d; outline:none; user-select:text; -webkit-user-select:text;
   }
-  #life-form input[type="text"][maxlength="12"]:focus { border-color:#ffcf52!important }
-  #life-form input[type="text"][maxlength="12"] + div button {
+  #life-form:has(:where(input[type="text"][maxlength="12"],input[type="email"])) input:focus { border-color:#ffcf52!important }
+  #life-form:has(:where(input[type="text"][maxlength="12"],input[type="email"])) form > div:last-child button {
     --n:6px; position:relative; isolation:isolate; min-height:44px; font-family:inherit; cursor:pointer;
     border:0!important; border-radius:0!important; background:var(--edge)!important;
     color:#e7f4ff!important; --face:#285484;
   }
-  #life-form input[type="text"][maxlength="12"] + div button:last-child { --face:#fac948; color:#102d56!important }
-  #life-form input[type="text"][maxlength="12"] + div button:focus-visible { --edge:white; text-decoration:underline }
-  #life-form input[type="text"][maxlength="12"] + div button:active { filter:brightness(.85) }
-  @media(max-height:300px) {
-    #life-form form:has(input[type="text"][maxlength="12"]) { padding:10px 20px!important }
-    #life-form form:has(input[type="text"][maxlength="12"]) > div:first-child { margin-bottom:5px!important }
-    #life-form input[type="text"][maxlength="12"] + div { margin-top:8px!important }
+  #life-form:has(:where(input[type="text"][maxlength="12"],input[type="email"])) form > div:last-child button:last-child { --face:#fac948; color:#102d56!important }
+  #life-form:has(:where(input[type="text"][maxlength="12"],input[type="email"])) form > div:last-child button:focus-visible { --edge:white; text-decoration:underline }
+  #life-form:has(:where(input[type="text"][maxlength="12"],input[type="email"])) form > div:last-child button:active { filter:brightness(.85) }
+  #life-form:has(input[type="email"]) input + label { margin-top:12px!important }
+  #life-form:has(input[type="email"]) form > div:first-child {
+    text-align:center; line-height:1.35; letter-spacing:.06em; overflow-wrap:anywhere;
+  }
+  #life-form:has(input[type="email"]) form > div:last-child button:first-child {
+    --face:#badcf4; --edge:#edf8ff; color:#102d56!important;
+  }
+  @media(max-height:340px) {
+    #life-form:has(:where(input[type="text"][maxlength="12"],input[type="email"])) form { padding:10px 20px!important }
+    #life-form:has(:where(input[type="text"][maxlength="12"],input[type="email"])) form > div:first-child { margin-bottom:5px!important }
+    #life-form:has(:where(input[type="text"][maxlength="12"],input[type="email"])) form > div:last-child { margin-top:8px!important }
+    #life-form:has(input[type="email"]) label { margin:4px 0!important }
+    #life-form:has(input[type="email"]) input + label { margin-top:7px!important }
+    #life-form:has(input[type="email"]) input { padding:8px 10px!important; min-height:44px }
+  }
+  /* 橫向螢幕留給鍵盤的高度不足時，兩欄並排，仍可捲動。 */
+  @media(min-width:560px) and (max-height:280px) {
+    #life-form:has(input[type="email"]) form:has(input[type="password"]) {
+      width:min(94vw,660px)!important;
+      display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:14px;
+    }
+    #life-form:has(input[type="email"]) form > div { grid-column:1 / -1 }
+    #life-form:has(input[type="email"]) label { grid-row:2; align-self:end }
+    #life-form:has(input[type="email"]) input { grid-row:3; min-width:0 }
   }
 </style>
 </head>
