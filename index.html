@@ -155,7 +155,7 @@ main{display:grid;place-items:center;width:min(100vw,230dvh);aspect-ratio:2;heig
 <div id="trip"><small></small><span id="place"></span><div id="tip">上船後，打開地圖查看航程範圍</div></div>
 <div id="warn"></div>
 <div class="hud"><div class="frame"><div class="inner"><div class="square"><svg viewBox="0 0 36 36" id="ico"></svg></div><div class="right"><label><span id="status" role="status">載入魚種</span><b id="pct">0%</b></label><div class="bar"><div id="fill"></div></div></div></div></div></div>
-<span id="release">v202612200.03</span>
+<span id="release">v202612200.04</span>
 </main>
 <p id="error" class="frame" role="alert" hidden><span id="reason"></span><button type="button" id="retry" class="frame"></button></p>
     <p id="a2hs" hidden>想要全螢幕：點 Safari 下方的「分享」→「加入主畫面」，之後從主畫面打開。</p>
@@ -276,9 +276,9 @@ const phase=[
   var config = {
     arguments: [],
     onRuntimeInitialized: function () { showBoot(98) },
-    dataUrl: "Build/Web.data.unityweb?v=da965c1c6ed4d42b",
-    frameworkUrl: "Build/Web.framework.js.unityweb?v=da965c1c6ed4d42b",
-    codeUrl: "Build/Web.wasm.unityweb?v=da965c1c6ed4d42b",
+    dataUrl: "Build/Web.data.unityweb?v=b4b9e699cb240b32",
+    frameworkUrl: "Build/Web.framework.js.unityweb?v=b4b9e699cb240b32",
+    codeUrl: "Build/Web.wasm.unityweb?v=b4b9e699cb240b32",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "TaiwanFishing",
     productName: "釣之夢",
@@ -287,7 +287,7 @@ const phase=[
   };
   if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
   var script = document.createElement("script");
-  script.src = "Build/Web.loader.js?v=da965c1c6ed4d42b";
+  script.src = "Build/Web.loader.js?v=b4b9e699cb240b32";
   script.onerror = function () { fail("讀不到遊戲載入程式"); };
   script.onload = function () {
     createUnityInstance(canvas, config, boot).then(ready).catch(fail);
