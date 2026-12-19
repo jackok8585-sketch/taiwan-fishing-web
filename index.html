@@ -142,7 +142,7 @@ main{display:grid;place-items:center;width:min(100vw,230dvh);aspect-ratio:2;heig
 <div id="trip"><small></small><span id="place"></span><div id="tip">上船後，打開地圖查看航程範圍</div></div>
 <div id="warn"></div>
 <div class="hud"><div class="frame"><div class="inner"><div class="square"><svg viewBox="0 0 36 36" id="ico"></svg></div><div class="right"><label><span id="status" role="status">載入魚種</span><b id="pct">0%</b></label><div class="bar"><div id="fill"></div></div></div></div></div></div>
-<span id="release">v202612190.02</span>
+<span id="release">v202612190.03</span>
 </main>
 <p id="error" role="alert" hidden></p>
     <p id="a2hs" hidden>想要全螢幕：點 Safari 下方的「分享」→「加入主畫面」，之後從主畫面打開。</p>
@@ -211,9 +211,9 @@ const phase=[
 
   var config = {
     arguments: [],
-    dataUrl: "Build/Web.data.unityweb?v=544718f57a2901bf",
-    frameworkUrl: "Build/Web.framework.js.unityweb?v=544718f57a2901bf",
-    codeUrl: "Build/Web.wasm.unityweb?v=544718f57a2901bf",
+    dataUrl: "Build/Web.data.unityweb?v=1bdca758c9e50223",
+    frameworkUrl: "Build/Web.framework.js.unityweb?v=1bdca758c9e50223",
+    codeUrl: "Build/Web.wasm.unityweb?v=1bdca758c9e50223",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "TaiwanFishing",
     productName: "釣之夢",
@@ -222,7 +222,7 @@ const phase=[
   };
   if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
   var script = document.createElement("script");
-  script.src = "Build/Web.loader.js?v=544718f57a2901bf";
+  script.src = "Build/Web.loader.js?v=1bdca758c9e50223";
   script.onerror = function () { fail("讀不到遊戲載入程式"); };
   script.onload = function () {
     createUnityInstance(canvas, config, boot).then(function () { started = true; overlay.hidden = !trip; canvas.focus(); }).catch(fail);
