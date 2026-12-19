@@ -26,14 +26,27 @@
   #unity-canvas { display:block; width:100%; height:100%; background:var(--bg); outline:none; touch-action:none; }
   #overlay {position:absolute;inset:0;background:#031b2d;display:grid;place-items:center;pointer-events:none}
   #overlay[hidden]{display:none}
-  #error {position:absolute;bottom:1%;z-index:5;margin:0}
+  #retry {min-height:42px;border:0;margin-left:.6em;padding:.55em 1em;background:#ffce63;color:#092645;font:inherit;font-weight:700;cursor:pointer}
+  #overlay.finishing {pointer-events:auto}
+  #overlay.estimating #pct::before {content:"約 ";font:inherit}
+  #overlay.starting #fill {position:relative;overflow:hidden}
+  @media (prefers-reduced-motion:no-preference) {
+    #overlay.starting #fill::after {content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 37%,#fff9,transparent 63%);animation:scan 1.6s linear infinite}
+    @keyframes scan {from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+  }
   main,main *{box-sizing:border-box}
 main{display:grid;place-items:center;width:min(100vw,230dvh);aspect-ratio:2;height:min(100dvh,56.25vw);position:relative;container-type:size;overflow:hidden;background:#00769b url(loading/reef.webp) center/cover}main canvas,.sea{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.sea{background:linear-gradient(0deg,#001d4280,transparent 25%),radial-gradient(ellipse at 50% 43%,#00366e50,transparent 43%)}
 #logo{position:absolute;top:17%;width:36cqw;filter:drop-shadow(0 .65cqw .4cqw #00304799);transition:.5s;left:32%;user-select:none}#trip{position:absolute;top:34%;font-size:4.3cqw;letter-spacing:.15em;text-indent:.15em;text-shadow:0 .3cqw .55cqw #062346,0 0 1.4cqw #052b4b;font-weight:900;text-align:center;opacity:0;transition:.5s}#trip small{display:block;width:fit-content;margin:0 auto 1cqw;padding:.38cqw 1.6cqw;background:#092645e6;font-size:1.42cqw;color:#ffdc76;letter-spacing:.23em}.travel #logo{width:17%;top:5%;left:3%}.travel #trip{opacity:1}
 .frame,.inner,.square{clip-path:polygon(0 var(--c),var(--c) var(--c),var(--c) 0,calc(100% - var(--c)) 0,calc(100% - var(--c)) var(--c),100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,var(--c) calc(100% - var(--c)),0 calc(100% - var(--c)))}
 .hud{position:absolute;bottom:6%;width:39cqw;filter:drop-shadow(0 .4cqw .3cqw #02163390);font-size:1.68cqw}.frame{--c:.69cqw;padding:.16cqw;background:#c8e7fb}.inner{--c:.56cqw;background:linear-gradient(105deg,#153f68,#0b2344 75%);padding:.95cqw 1.5cqw 1.2cqw;position:relative;display:flex;align-items:center;gap:1.2cqw}.square{--c:.4cqw;width:4.3cqw;height:4.3cqw;background:#255784;display:grid;place-items:center}.square svg{width:3.26cqw;fill:none;stroke:#9cecff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.right{flex:1}.bar{height:1.04cqw;background:#061b38;border:.13cqw solid #5384a8;margin-top:.46cqw;padding:.1cqw}#fill{height:100%;background:linear-gradient(90deg,#49c0ec,#90f7ef);border-right:.34cqw solid #ffda70}label{display:flex;align-items:center;justify-content:space-between;font-weight:700;letter-spacing:.07em}main b{color:#ffdb72;font:bold 1.86cqw Arial;letter-spacing:.01em}#tip{font-size:1.4cqw;text-shadow:0 1px 4px #022b4c;font-weight:bold;margin-top:1cqw;letter-spacing:.04em}#warn{position:absolute;top:62%;font-size:1.4cqw} @media(orientation:portrait){main{height:100dvh;width:100vw;background-size:auto 100%}#logo{width:74cqw;left:13%;top:18%}.travel #logo{width:34%}#trip{font-size:8cqw}#trip small,#tip{font-size:3cqw}.hud{transform:scale(2);bottom:13%}}
 
-  #error { max-width:100%; padding:6px 10px; background:#0e2747; color:#ffb4a4; font-size:13px; border-radius:6px; overflow-wrap:anywhere; }
+  #error {
+    position:absolute;top:61%;left:50%;transform:translate(-50%,-50%);z-index:5;
+    width:max-content;max-width:92%;margin:0;pointer-events:auto;padding:6px 10px;
+    background:#0e2747;color:#fff;font-size:14px;text-align:center;
+  }
+  #error:not([hidden]) {display:flex;align-items:center}
+  #retry {flex:none}
   #a2hs { position:absolute; z-index:3; left:50%; top:1.5dvh; transform:translateX(-50%); width:max-content; max-width:92vw; padding:4px 10px; background:var(--ink); color:var(--fg); font-size:11px; border-radius:6px; }
   /* 只做橫式：手機、平板拿直的時候蓋住整個畫面，請玩家轉橫 */
   #rotate { display:none; position:fixed; inset:0; z-index:20; background:var(--bg); color:var(--fg);
@@ -142,9 +155,9 @@ main{display:grid;place-items:center;width:min(100vw,230dvh);aspect-ratio:2;heig
 <div id="trip"><small></small><span id="place"></span><div id="tip">上船後，打開地圖查看航程範圍</div></div>
 <div id="warn"></div>
 <div class="hud"><div class="frame"><div class="inner"><div class="square"><svg viewBox="0 0 36 36" id="ico"></svg></div><div class="right"><label><span id="status" role="status">載入魚種</span><b id="pct">0%</b></label><div class="bar"><div id="fill"></div></div></div></div></div></div>
-<span id="release">v202612200.01</span>
+<span id="release">v202612200.02</span>
 </main>
-<p id="error" role="alert" hidden></p>
+<p id="error" class="frame" role="alert" hidden><span id="reason"></span><button type="button" id="retry" class="frame"></button></p>
     <p id="a2hs" hidden>想要全螢幕：點 Safari 下方的「分享」→「加入主畫面」，之後從主畫面打開。</p>
   </div>
   <div id="rotate" role="alert">
@@ -163,7 +176,7 @@ const phase=[
 [28,'載入地圖','<path d="M3 9L13 5L23 9L33 5V27L23 31L13 27L3 31ZM13 5V27M23 9V31"/><circle cx="23" cy="15" r="4" fill="#ffcb59" stroke="#ffcb59"/>'],
 [55,'載入裝備','<path d="M5 30L23 7Q30 2 31 11V22Q30 29 25 24L24 21M12 22L18 25M6 26L11 30"/><circle cx="17" cy="24" r="4" stroke="#ffcf64"/>'],
 [78,'載入角色','<path d="M4 15H32L26 11L24 5H12L10 11ZM9 16A9 9 0 0 0 27 16M5 32Q18 20 31 32"/><path stroke="#ffcf64" d="M11 11H25"/>'],
-[92,'準備出海','<path d="M4 19L9 27H26L33 19ZM17 19V4L29 15H17M4 31Q7 28 11 31T19 31T27 31T34 31"/><path d="M17 6L26 14H17" fill="#ffce63" stroke="#ffce63"/>']]
+[90,'準備出海','<path d="M4 19L9 27H26L33 19ZM17 19V4L29 15H17M4 31Q7 28 11 31T19 31T27 31T34 31"/><path d="M17 6L26 14H17" fill="#ffce63" stroke="#ffce63"/>']]
 
   const counties={'八斗子漁港':'基隆市','花蓮港東堤':'花蓮縣','台中港北堤':'臺中市','安平北堤':'臺南市','山海漁港':'屏東縣','烏石鼻':'臺東縣','澎湖跨海大橋':'澎湖縣','龍洞漁港':'新北市','南方澳漁港':'宜蘭縣','蘭嶼開元漁港':'臺東縣'}
   let trip=false,previous=''
@@ -176,14 +189,58 @@ const phase=[
     fill.style.width=p+'%'
     document.querySelector('#pct').textContent=p+'%'
   }
+  // Unity 下載回報到 0.9，下一次回報 1 時，遊戲仍可能在等初始化完成。
+  let bootPercent=-1, startTime=null, pending=0
+  function showBoot(p){
+    if(trip||!errorEl.hidden||p<=bootPercent)return
+    bootPercent=p
+    overlay.classList.toggle('estimating',p>90&&p<98)
+    const stage=phase.filter(x=>x[0]<=p).pop()
+    report(p,stage,p===100?'準備完成':p>=98?'進入遊戲':stage[1])
+  }
+  function stopEstimate(){
+    clearTimeout(pending)
+    overlay.classList.remove('starting','estimating','finishing')
+  }
+  function estimate(){
+    if(started||trip||!errorEl.hidden||bootPercent>=98)return
+    // 解壓及啟動沒有逐筆進度。依已過時間估算，等待引擎訊號時最多顯示 97%。
+    const elapsed=performance.now()-startTime
+    const p=Math.min(97,90+Math.floor(9*elapsed/(elapsed+1000)))
+    showBoot(p)
+    if(p<97)pending=setTimeout(estimate,100)
+  }
   function boot(f){
-    if(trip||!errorEl.hidden)return
-    // Unity 只提供整體百分比，文案隨進度切換。
-    let p=Math.round(f*100),stage=phase.filter(x=>x[0]<=p).pop()
-    report(p,stage,p===100?'準備完成':stage[1])
+    if(started||trip||!errorEl.hidden)return
+    if(f>=1){showBoot(99);return}
+    if(f<0.9){showBoot(Math.floor(f*100));return}
+    if(startTime===null){
+      startTime=performance.now()
+      overlay.classList.add('starting')
+      estimate()
+    }
+  }
+  function ready(){
+    stopEstimate()
+    if(!errorEl.hidden)return
+    started=true
+    if(trip)return
+    overlay.classList.add('finishing')
+    showBoot(100)
+    // 先讓瀏覽器畫出滿格，再收起開場。切換釣場時由釣場進度接手。
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      setTimeout(()=>{
+        if(trip||!errorEl.hidden)return
+        overlay.classList.remove('finishing')
+        overlay.hidden=true
+        canvas.focus()
+      },300)
+    }))
   }
   window.reefTravel=function(place,p,state){
+    if(!errorEl.hidden)return
     trip=p>=0
+    if(trip)stopEstimate()
     overlay.hidden=started&&!trip
     document.querySelector('main').classList.toggle('travel',trip)
     if(!trip)return
@@ -196,10 +253,17 @@ const phase=[
   }
   boot(0)
 
+  document.getElementById("retry").onclick = () => location.reload()
   function fail(msg) {
-    statusEl.textContent = "遊戲沒有成功啟動。";
-    errorEl.textContent = String(msg).slice(0, 300);
-    errorEl.hidden = false; overlay.hidden = false;
+    if(!errorEl.hidden)return
+    stopEstimate()
+    console.error("遊戲啟動失敗",msg)
+    statusEl.textContent = "啟動失敗"
+    document.getElementById("retry").textContent = "重新載入"
+    document.getElementById("reason").textContent = /does not support|WebGL 2/i.test(String(msg))
+      ? "瀏覽器不支援遊戲，請更新或更換瀏覽器。"
+      : "遊戲未能啟動，請重新載入。"
+    errorEl.hidden = false; overlay.hidden = false
   }
   window.addEventListener("error", function (e) { if (!started) fail(e.message || "載入檔案失敗"); });
   window.addEventListener("unhandledrejection", function (e) { if (!started) fail(e.reason || "載入失敗"); });
@@ -211,6 +275,7 @@ const phase=[
 
   var config = {
     arguments: [],
+    onRuntimeInitialized: function () { showBoot(98) },
     dataUrl: "Build/Web.data.unityweb?v=ba5ba6f6fc19b76c",
     frameworkUrl: "Build/Web.framework.js.unityweb?v=ba5ba6f6fc19b76c",
     codeUrl: "Build/Web.wasm.unityweb?v=ba5ba6f6fc19b76c",
@@ -225,7 +290,7 @@ const phase=[
   script.src = "Build/Web.loader.js?v=ba5ba6f6fc19b76c";
   script.onerror = function () { fail("讀不到遊戲載入程式"); };
   script.onload = function () {
-    createUnityInstance(canvas, config, boot).then(function () { started = true; overlay.hidden = !trip; canvas.focus(); }).catch(fail);
+    createUnityInstance(canvas, config, boot).then(ready).catch(fail);
   };
   document.body.appendChild(script);
 })();
