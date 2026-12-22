@@ -28,7 +28,6 @@
   #overlay[hidden]{display:none}
   #retry {min-height:42px;border:0;margin-left:.6em;padding:.55em 1em;background:#ffce63;color:#092645;font:inherit;font-weight:700;cursor:pointer}
   #overlay.finishing {pointer-events:auto}
-  #overlay.estimating #pct::before {content:"約 ";font:inherit}
   #overlay.starting #fill {position:relative;overflow:hidden}
   @media (prefers-reduced-motion:no-preference) {
     #overlay.starting #fill::after {content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 37%,#fff9,transparent 63%);animation:scan 1.6s linear infinite}
@@ -155,7 +154,7 @@ main{display:grid;place-items:center;width:min(100vw,230dvh);aspect-ratio:2;heig
 <div id="trip"><small></small><span id="place"></span><div id="tip">上船後，打開地圖查看航程範圍</div></div>
 <div id="warn"></div>
 <div class="hud"><div class="frame"><div class="inner"><div class="square"><svg viewBox="0 0 36 36" id="ico"></svg></div><div class="right"><label><span id="status" role="status">載入魚種</span><b id="pct">0%</b></label><div class="bar"><div id="fill"></div></div></div></div></div></div>
-<span id="release">v202612220.02</span>
+<span id="release">v202612220.03</span>
 </main>
 <p id="error" class="frame" role="alert" hidden><span id="reason"></span><button type="button" id="retry" class="frame"></button></p>
     <p id="a2hs" hidden>想要全螢幕：點 Safari 下方的「分享」→「加入主畫面」，之後從主畫面打開。</p>
@@ -194,13 +193,12 @@ const phase=[
   function showBoot(p){
     if(trip||!errorEl.hidden||p<=bootPercent)return
     bootPercent=p
-    overlay.classList.toggle('estimating',p>90&&p<98)
     const stage=phase.filter(x=>x[0]<=p).pop()
     report(p,stage,p===100?'準備完成':p>=98?'進入遊戲':stage[1])
   }
   function stopEstimate(){
     clearTimeout(pending)
-    overlay.classList.remove('starting','estimating','finishing')
+    overlay.classList.remove('starting','finishing')
   }
   function estimate(){
     if(started||trip||!errorEl.hidden||bootPercent>=98)return
