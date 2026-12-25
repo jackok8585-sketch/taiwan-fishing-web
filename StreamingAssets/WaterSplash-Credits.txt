@@ -1,0 +1,6 @@
+釣之夢　方向指令收尾特效
+Water Splash by Vinish.Dev
+https://vinish.dev/free-vfx/water-splashes-and-ripples
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+改編內容包含播放速度、比例、透明度、色調、水圈與飛濺水滴。
