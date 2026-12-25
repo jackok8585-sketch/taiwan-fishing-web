@@ -25,6 +25,11 @@
   #stage { position:fixed; inset:0; height:100dvh; }
   #unity-canvas { display:block; width:100%; height:100%; background:var(--bg); outline:none; touch-action:none; }
   #overlay {position:absolute;inset:0;background:#031b2d;display:grid;place-items:center;pointer-events:none}
+  #audio-unlock {
+    position:absolute;left:50%;transform:translateX(-50%);top:max(12px,env(safe-area-inset-top));
+    z-index:4;padding:10px 16px;color:#ffe497;background:#0b2848;border:2px solid #cceaff;
+    font:700 14px/1.25 "SHS Body",system-ui,sans-serif;cursor:pointer;white-space:nowrap;
+  }
   #overlay[hidden]{display:none}
   #retry {min-height:42px;border:0;margin-left:.6em;padding:.55em 1em;background:#ffce63;color:#092645;font:inherit;font-weight:700;cursor:pointer}
   #overlay.finishing {pointer-events:auto}
@@ -62,7 +67,17 @@ main{display:grid;place-items:center;width:min(100vw,230dvh);aspect-ratio:2;heig
     font:600 clamp(11px,1.45vw,15px)/1.35 ui-monospace,Menlo,monospace;
     font-variant-numeric:tabular-nums;letter-spacing:.025em;
   }
-  .travel #release { display:none }
+  #music-credit {
+    position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));
+    width:fit-content;padding:3px 7px;background:#061b35d9;color:#e1f4ff;border:1px solid #91c8ea88;
+    font:500 clamp(10px,1.43cqw,15px)/1.3 system-ui,sans-serif;text-align:right;
+    text-decoration:none;pointer-events:auto;max-width:calc(30cqw - max(15px,env(safe-area-inset-right)));
+  }
+  #music-credit strong {color:#ffda71;white-space:nowrap}
+  #music-credit span {white-space:nowrap}
+  #music-credit:hover,#music-credit:focus-visible {text-decoration:underline}
+  @media (orientation:portrait) { #music-credit {top:max(10px,env(safe-area-inset-top));bottom:auto;max-width:90%} }
+  .travel #release,.travel #music-credit { display:none }
   @media(max-width:640px){ #release{left:max(6px,env(safe-area-inset-left));padding:2px 4px;font-size:10px} }
 
   /* 取名和電郵表單共用遊戲方框。保留原生欄位、鍵盤和事件，不套用到客服。 */
@@ -147,6 +162,7 @@ main{display:grid;place-items:center;width:min(100vw,230dvh);aspect-ratio:2;heig
 <body>
 <div id="stage">
   <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <button id="audio-unlock" type="button" hidden>♪ 點一下恢復聲音</button>
   <div id="overlay">
 <main><div class="sea"></div>
 <canvas></canvas><canvas id="air"></canvas>
@@ -154,7 +170,8 @@ main{display:grid;place-items:center;width:min(100vw,230dvh);aspect-ratio:2;heig
 <div id="trip"><small></small><span id="place"></span><div id="tip">上船後，打開地圖查看航程範圍</div></div>
 <div id="warn"></div>
 <div class="hud"><div class="frame"><div class="inner"><div class="square"><svg viewBox="0 0 36 36" id="ico"></svg></div><div class="right"><label><span id="status" role="status">載入魚種</span><b id="pct">0%</b></label><div class="bar"><div id="fill"></div></div></div></div></div></div>
-<span id="release">v202612250.01</span>
+<a id="music-credit" href="https://youtu.be/9n-TwiqEcEg" target="_blank" rel="noopener noreferrer" aria-label="白天配樂 lil shrimp jazz，作者 me time.（在新分頁開啟）"><strong>♪ lil shrimp jazz</strong> <span>– by me time.</span></a>
+<span id="release">v202612250.02</span>
 </main>
 <p id="error" class="frame" role="alert" hidden><span id="reason"></span><button type="button" id="retry" class="frame"></button></p>
     <p id="a2hs" hidden>想要全螢幕：點 Safari 下方的「分享」→「加入主畫面」，之後從主畫面打開。</p>
@@ -170,6 +187,50 @@ main{display:grid;place-items:center;width:min(100vw,230dvh);aspect-ratio:2;heig
   var canvas = document.getElementById("unity-canvas"), overlay = document.getElementById("overlay");
   var statusEl = document.getElementById("status"), errorEl = document.getElementById("error"), fill = document.getElementById("fill");
   var started = false;
+  // 只取得 Unity 建立的那一個音訊環境。不要另播配樂，也不要改玩家的靜音設定。
+  const soundButton = document.getElementById('audio-unlock')
+  let gameAudio = null, soundTimer = 0, retryTimer = 0
+  function pausedSound() {
+    return gameAudio && (gameAudio.state === 'suspended' || gameAudio.state === 'interrupted')
+  }
+  function soundStatus() {
+    clearTimeout(soundTimer)
+    soundButton.hidden = true
+    if (!pausedSound() || document.hidden || !started) return
+    soundTimer = setTimeout(() => {
+      if (pausedSound() && !document.hidden && overlay.hidden)
+        soundButton.hidden = false
+    }, 1200)
+  }
+  function wakeSound() {
+    if (document.hidden || !pausedSound()) return
+    // iOS 回到前景時可能還不能播放。保留下一次真實觸控重試的機會。
+    try { gameAudio.resume().catch(soundStatus) } catch (_) { soundStatus() }
+  }
+  function foregroundSound() {
+    clearTimeout(retryTimer)
+    soundStatus()
+    if (document.hidden) return
+    wakeSound()
+    retryTimer = setTimeout(wakeSound, 350)
+  }
+  const NativeContext = window.AudioContext || window.webkitAudioContext
+  if (NativeContext && typeof Proxy === 'function') {
+    const captureContext = new Proxy(NativeContext, {
+      construct(target, args) {
+        const ctx = Reflect.construct(target, args)
+        if (window.AudioContext === captureContext) window.AudioContext = target
+        gameAudio = ctx
+        ctx.addEventListener('statechange', soundStatus)
+        return ctx
+      }
+    })
+    window.AudioContext = captureContext
+    document.addEventListener('visibilitychange', foregroundSound)
+    for (const name of ['pageshow','focus']) window.addEventListener(name, foregroundSound)
+    for (const name of ['pointerup','touchend','keydown','click'])
+      window.addEventListener(name, wakeSound, {capture:true, passive:true})
+  }
 const phase=[
 [0,'載入魚種','<path d="M4 18Q15 3 28 16L34 10V26L28 20Q15 33 4 18ZM15 11Q20 18 15 25M14 11L20 6L24 13"/><circle cx="10" cy="17" r="1" fill="#ffcf65"/>'],
 [28,'載入地圖','<path d="M3 9L13 5L23 9L33 5V27L23 31L13 27L3 31ZM13 5V27M23 9V31"/><circle cx="23" cy="15" r="4" fill="#ffcb59" stroke="#ffcb59"/>'],
@@ -232,6 +293,7 @@ const phase=[
         overlay.classList.remove('finishing')
         overlay.hidden=true
         canvas.focus()
+        foregroundSound()
       },300)
     }))
   }
@@ -241,6 +303,7 @@ const phase=[
     if(trip)stopEstimate()
     overlay.hidden=started&&!trip
     document.querySelector('main').classList.toggle('travel',trip)
+    soundStatus()
     if(!trip)return
     document.querySelector('#place').textContent=place
     document.querySelector('#trip small').textContent=counties[place]||'前往釣場'
@@ -274,9 +337,9 @@ const phase=[
   var config = {
     arguments: [],
     onRuntimeInitialized: function () { showBoot(98) },
-    dataUrl: "Build/Web.data.unityweb?v=8f5cce43afbc66c7",
-    frameworkUrl: "Build/Web.framework.js.unityweb?v=8f5cce43afbc66c7",
-    codeUrl: "Build/Web.wasm.unityweb?v=8f5cce43afbc66c7",
+    dataUrl: "Build/Web.data.unityweb?v=61d3f60cc223b94e",
+    frameworkUrl: "Build/Web.framework.js.unityweb?v=61d3f60cc223b94e",
+    codeUrl: "Build/Web.wasm.unityweb?v=61d3f60cc223b94e",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "TaiwanFishing",
     productName: "釣之夢",
@@ -285,7 +348,7 @@ const phase=[
   };
   if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
   var script = document.createElement("script");
-  script.src = "Build/Web.loader.js?v=8f5cce43afbc66c7";
+  script.src = "Build/Web.loader.js?v=61d3f60cc223b94e";
   script.onerror = function () { fail("讀不到遊戲載入程式"); };
   script.onload = function () {
     createUnityInstance(canvas, config, boot).then(ready).catch(fail);
