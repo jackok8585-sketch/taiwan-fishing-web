@@ -25,11 +25,6 @@
   #stage { position:fixed; inset:0; height:100dvh; }
   #unity-canvas { display:block; width:100%; height:100%; background:var(--bg); outline:none; touch-action:none; }
   #overlay {position:absolute;inset:0;background:#031b2d;display:grid;place-items:center;pointer-events:none}
-  #audio-unlock {
-    position:absolute;left:50%;transform:translateX(-50%);top:max(12px,env(safe-area-inset-top));
-    z-index:4;padding:10px 16px;color:#ffe497;background:#0b2848;border:2px solid #cceaff;
-    font:700 14px/1.25 "SHS Body",system-ui,sans-serif;cursor:pointer;white-space:nowrap;
-  }
   #overlay[hidden]{display:none}
   #retry {min-height:42px;border:0;margin-left:.6em;padding:.55em 1em;background:#ffce63;color:#092645;font:inherit;font-weight:700;cursor:pointer}
   #overlay.finishing {pointer-events:auto}
@@ -152,7 +147,6 @@ main{display:grid;place-items:center;width:min(100vw,230dvh);aspect-ratio:2;heig
 <body>
 <div id="stage">
   <canvas id="unity-canvas" tabindex="-1"></canvas>
-  <button id="audio-unlock" type="button" hidden>♪ 點一下恢復聲音</button>
   <div id="overlay">
 <main><div class="sea"></div>
 <canvas></canvas><canvas id="air"></canvas>
@@ -179,24 +173,14 @@ main{display:grid;place-items:center;width:min(100vw,230dvh);aspect-ratio:2;heig
   // iPad Safari 也可能使用 Mac 的識別字串。音樂和音效共用 Unity 原本的輸出。
   const appleTouch = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints > 1 || 'ontouchstart' in window))
-  const soundButton = document.getElementById('audio-unlock')
-  let gameAudio = null, soundTimer = 0, retryTimer = 0, clockTimer = 0
+  let gameAudio = null, retryTimer = 0, clockTimer = 0
   let stalled = false, primed = false
   function pausedSound() {
     return gameAudio && (gameAudio.state === 'suspended' || gameAudio.state === 'interrupted')
   }
-  function soundStatus() {
-    clearTimeout(soundTimer)
-    soundButton.hidden = true
-    if (document.hidden || !started || (!pausedSound() && !stalled)) return
-    soundTimer = setTimeout(() => {
-      if ((pausedSound() || stalled) && !document.hidden && overlay.hidden)
-        soundButton.hidden = false
-    }, 1200)
-  }
   function wakeSound() {
     if (document.hidden || !pausedSound()) return
-    try { gameAudio.resume().catch(soundStatus) } catch (_) { soundStatus() }
+    try { gameAudio.resume().catch(() => {}) } catch (_) {}
   }
   // 某些 iPad 回到前景時狀態仍為 running，音訊時鐘卻已停止。
   // 只在啟動或恢復時檢查。停住才重啟原輸出一次，避免正常播放時反覆斷音。
@@ -207,9 +191,8 @@ main{display:grid;place-items:center;width:min(100vw,230dvh);aspect-ratio:2;heig
     clockTimer = setTimeout(() => {
       if (document.hidden || gameAudio.state !== 'running') return
       stalled = gameAudio.currentTime === before
-      soundStatus()
       if (stalled && retry) {
-        gameAudio.suspend().then(wakeSound, soundStatus)
+        gameAudio.suspend().then(wakeSound, () => {})
         checkSoundClock(false)
       }
     }, 550)
@@ -217,7 +200,6 @@ main{display:grid;place-items:center;width:min(100vw,230dvh);aspect-ratio:2;heig
   function foregroundSound() {
     clearTimeout(retryTimer)
     clearTimeout(clockTimer)
-    soundStatus()
     if (document.hidden) {
       primed = false
       if (appleTouch && gameAudio && gameAudio.state === 'running')
@@ -257,7 +239,6 @@ main{display:grid;place-items:center;width:min(100vw,230dvh);aspect-ratio:2;heig
         gameAudio = ctx
         ctx.addEventListener('statechange', () => {
           if (pausedSound()) primed = false
-          soundStatus()
           if (ctx.state === 'running') checkSoundClock(!stalled)
         })
         return ctx
@@ -341,7 +322,6 @@ const phase=[
     if(trip)stopEstimate()
     overlay.hidden=started&&!trip
     document.querySelector('main').classList.toggle('travel',trip)
-    soundStatus()
     if(!trip)return
     document.querySelector('#place').textContent=place
     document.querySelector('#trip small').textContent=counties[place]||'前往釣場'
